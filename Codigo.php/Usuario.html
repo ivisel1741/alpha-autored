@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Técnico</title>
+  <link rel="stylesheet" href="../Estilos.Css/usuario.css" />
+</head>
+<body>
+  <div class="container">
+    <h2>Panel del Técnico</h2>
+    
+
+    <!-- Subir configuración -->
+    <section>
+      <h3>📤 Subir Configuración</h3>
+      <form id="formConfig" method="POST" action="subir_config.php" enctype="multipart/form-data">
+        <input type="file" name="configuracion" accept=".conf,.json,.xml" required />
+        <button type="submit">Subir Configuración</button>
+      </form>
+    </section>
+
+    <!-- Generar respaldo -->
+    <section>
+      <h3> Generar Respaldo</h3>
+      <form id="formRespaldo" method="POST" action="generar_respaldo.php">
+        <button type="submit">Generar y Descargar Respaldo</button>
+      </form>
+    </section>
+
+    <!-- Reportar estado -->
+    <section>
+      <h3>📝 Reportar Estado o Error</h3>
+      <form id="formEstado" method="POST" action="reportar_estado.php">
+        <input type="text" name="equipo" placeholder="Nombre del equipo" required />
+        <textarea name="estado" rows="4" placeholder="Describe el error o estado" required></textarea>
+        <button type="submit">Enviar Reporte</button>
+      </form>
+    </section>
+
+    <!-- Generar reportes -->
+    <section>
+      <h3>📊 Generar Reportes</h3>
+      <form id="formReporte" method="POST" action="generar_reporte.php">
+        <select name="tipo">
+          <option value="config">Configuraciones</option>
+          <option value="respaldo">Respaldos</option>
+          <option value="estado">Estados/Error</option>
+        </select>
+        <input type="date" name="fecha_inicio" required />
+        <input type="date" name="fecha_fin" required />
+        <button type="submit">Generar Reporte</button>
+      </form>
+    </section>
+
+    <form method="POST" action="cerrar_sesion.php">
+      <button type="submit">Cerrar Sesión</button>
+    </form>
+  </div>
+
+  <script src="../Codigo.js/usuario.js"></script>
+</body>
+</html>

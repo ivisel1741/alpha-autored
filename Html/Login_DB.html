@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema de Automatización</title>
+    <link rel="stylesheet" href="../Estilos.Css/LoginAdm.css">
+</head>
+<body>
+    <div class="login-container">
+        <h2>Sistema de Automatización de Redes</h2>
+        
+        <div id="error-message" style="background: #ff6b6b; color: white; padding: 10px; border-radius: 8px; margin-bottom: 20px; text-align: center; display: none;"></div>
+        
+        <form id="login-form" onsubmit="handleLogin(event)">
+            <!-- Selector de tipo de usuario -->
+            <div class="user-type-selector">
+                <label style="margin-bottom: 15px; display: block;">Tipo de Usuario:</label>
+                <div class="radio-group" style="display: flex; gap: 20px; margin-bottom: 20px;">
+                    <label style="display: flex; align-items: center; cursor: pointer;">
+                        <input type="radio" name="user_type" value="admin" required style="margin-right: 8px;">
+                        <span>👨‍💼 Administrador</span>
+                    </label>
+                    <label style="display: flex; align-items: center; cursor: pointer;">
+                        <input type="radio" name="user_type" value="tecnico" required style="margin-right: 8px;">
+                        <span>🔧 Técnico</span>
+                    </label>
+                </div>
+            </div>
+            
+            <label for="username">Usuario:</label>
+            <br>
+            <input type="text" id="username" name="username" required>
+            <br><br>
+            
+            <label for="password">Contraseña:</label>
+            <br>
+            <input type="password" id="password" name="password" required>
+            <br><br>
+            
+            <button type="submit">Iniciar Sesión</button>
+        </form>
+        
+        <div class="demo-info" style="margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 12px; font-size: 0.9rem;">
+            <h4 style="margin-bottom: 10px; color: #fff;">Credenciales de Base de Datos:</h4>
+            <p style="margin: 5px 0;"><strong>Admin:</strong> 1 / Linda1741</p>
+            <p style="margin: 5px 0;"><strong>Técnico:</strong> 2 / Holamundo</p>
+            <p style="margin: 5px 0; opacity: 0.7; font-size: 0.8rem;">(Usuarios de tu base de datos MySQL)</p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const userType = document.querySelector('input[name="user_type"]:checked').value;
+            
+            const errorDiv = document.getElementById('error-message');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password,
+                        user_type: userType
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Guardar sesión en sessionStorage
+                    sessionStorage.setItem('currentUser', JSON.stringify({
+                        id: data.user.id,
+                        nombre: data.user.nombre,
+                        rol: data.user.rol,
+                        username: username
+                    }));
+                    
+                    // Redirigir según el rol
+                    if (data.user.rol === 'Administrador') {
+                        window.location.href = 'Admin_DB.html';
+                    } else {
+                        window.location.href = 'Usuario_DB.html';
+                    }
+                } else {
+                    showError(data.message || 'Error de autenticación');
+                }
+                
+            } catch (error) {
+                console.error('Error de conexión:', error);
+                showError('Error de conexión con el servidor. Asegúrate que el API server esté ejecutándose.');
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Verificar si ya hay una sesión activa
+        window.onload = function() {
+            const currentUser = sessionStorage.getItem('currentUser');
+            if (currentUser) {
+                const user = JSON.parse(currentUser);
+                if (user.rol === 'Administrador') {
+                    window.location.href = 'Admin_DB.html';
+                } else {
+                    window.location.href = 'Usuario_DB.html';
+                }
+            }
+        };
+    </script>
+</body>
+</html>

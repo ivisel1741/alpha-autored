@@ -1,0 +1,221 @@
+/* Estilos Globales */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+    line-height: 1.6;
+    background-color: #f0f2f5;
+    text-align: center;
+}
+
+/* Sección Héroe */
+.hero-section {
+    width: 100%;
+    height: 100vh;
+    background: url('https://via.placeholder.com/1920x1080/007bff/ffffff?text=Fondo+de+Automatizacion') no-repeat center center/cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    color: #fff;
+    max-width: 800px;
+    padding: 20px;
+}
+
+.hero-content h1 {
+    font-size: 3.5em;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+.hero-content p {
+    font-size: 1.3em;
+    margin-bottom: 40px;
+    line-height: 1.5;
+    opacity: 0.9;
+}
+
+/* Botón CTA */
+.cta-button {
+    display: inline-block;
+    background-color: #28a745;
+    color: #fff;
+    padding: 15px 30px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-size: 1.1em;
+    font-weight: 600;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+}
+
+.cta-button:hover {
+    background-color: #218838;
+    transform: translateY(-3px);
+}
+
+/* WiFi Interactivo con pulsaciones de colores */
+.wifi-container {
+    margin: 30px 0;
+    position: relative;
+}
+
+.wifi-symbol {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 20px;
+    transform: rotate(-45deg);
+}
+
+.wifi-circle {
+    box-sizing: border-box;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    border-style: solid;
+    border-width: 1em 1em 0 0;
+    border-radius: 0 100% 0 0;
+    opacity: 0;
+    animation: wifipulse 3s infinite;
+}
+
+/* Ajuste de tamaños para mejorar alineación */
+.wifi-circle.first {
+    width: 120px;
+    height: 120px;
+    animation-delay: 0.8s;
+}
+
+.wifi-circle.second {
+    width: 80px;
+    height: 80px;
+    animation-delay: 0.4s;
+}
+
+.wifi-circle.third {
+    width: 55px;
+    height: 55px;
+    animation-delay: 0s;
+}
+
+.wifi-circle.fourth {
+    width: 20px;
+    height: 20px;
+    opacity: 1;
+    background-color: #FFFFCC;
+    animation: none;
+    bottom: 5px;
+    left: 5px;
+}
+
+/* Animación con cambio de color y opacidad */
+@keyframes wifipulse {
+    0% {
+        opacity: 0.4;
+        border-color: #FF6B6B;
+    }
+    25% {
+        opacity: 1;
+        border-color: #FFD93D;
+    }
+    50% {
+        opacity: 0.6;
+        border-color: #6BCB77;
+    }
+    75% {
+        opacity: 0.3;
+        border-color: #4D96FF;
+    }
+    100% {
+        opacity: 0.1;
+        border-color: #FF6B6B;
+    }
+}
+
+/* Responsividad */
+@media (max-width: 768px) {
+    .hero-content h1 {
+        font-size: 2.5em;
+    }
+
+    .hero-content p {
+        font-size: 1em;
+    }
+
+    .cta-button {
+        padding: 12px 25px;
+        font-size: 1em;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-content h1 {
+        font-size: 2em;
+    }
+}
+/* prueba del fondo*/
+*{
+    margin:0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body{
+    height: 100vh;
+    background: #001219;
+    overflow: hidden;
+}
+.circle{
+    position: absolute;
+    bottom: 0;
+    width: 20px;
+    aspect-ratio: 1/1;
+    background: #8000ff;
+    box-shadow: 0 10px #8000ff, 0 0 20px #8000ff,
+                 0 0   #8000ff, 0 0 50px #8000ff;
+                 border-radius: 50%;
+    animation: animate 5s linear infinite;
+}
+@keyframes animate{
+    0%{
+        transform: translateY(0);
+        opacity: 0;
+    }
+    50%{
+        opacity: 1;
+    }
+    100%{
+        transform: translateY(-100vh);
+        opacity: 1;
+    }
+}
+.circle ::before{
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 25%;
+    width: 50%;
+    height: 100vh;
+    opacity: 0.5s;
+    background: linear-gradient(#8000ff,transparent) ;
+
+}

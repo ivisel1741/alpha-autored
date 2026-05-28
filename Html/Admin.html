@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrador - Sistema de Automatización</title>
+    <link rel="stylesheet" href="../Estilos.Css/admin_panel.css">
+</head>
+<body>
+    <header>
+        <h1>👨‍💼 Panel de Supervisión</h1>
+        <div style="margin-left: auto;">
+            <span style="margin-right: 20px;">Bienvenido, <span id="nombre-admin">Cargando...</span></span>
+            <a href="Login.html" style="color: #00eaff; text-decoration: none;">Cerrar Sesión</a>
+        </div>
+    </header>
+
+    <nav>
+        <ul>
+            <li onclick="showSection('dashboard')" style="background: rgba(255, 255, 255, 0.15);">📊 Dashboard</li>
+            <li onclick="showSection('reports')">📋 Reportes</li>
+            <li onclick="showSection('technicians')">👥 Técnicos</li>
+            <li onclick="showSection('analytics')">📈 Análisis</li>
+        </ul>
+    </nav>
+
+    <main>
+        <!-- Dashboard Section -->
+        <section id="dashboard-section">
+            <h2>📊 Resumen General</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="total-reportes">0</div>
+                    <div class="stat-label">Total Reportes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="reportes-pendientes">0</div>
+                    <div class="stat-label">Pendientes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="total-tecnicos">0</div>
+                    <div class="stat-label">Técnicos Activos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="tecnicos-activos">0</div>
+                    <div class="stat-label">En Línea</div>
+                </div>
+            </div>
+
+            <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 12px;">
+                <h3 style="margin-bottom: 15px;">🔔 Actividad Reciente</h3>
+                <div id="actividad-reciente" style="max-height: 200px; overflow-y: auto;">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No hay actividad reciente</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports-section" style="display: none;">
+            <h2>📋 Reportes en Tiempo Real</h2>
+            
+            <button class="refresh-btn" onclick="location.reload()">🔄 Actualizar</button>
+            
+            <div id="reports-container">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <p>No hay reportes registrados</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technicians Section -->
+        <section id="technicians-section" style="display: none;">
+            <h2>👥 Técnicos Activos</h2>
+            
+            <div class="stats-grid" style="margin-bottom: 30px;">
+                <div class="stat-card">
+                    <div class="stat-number" id="total-tecnicos-2">0</div>
+                    <div class="stat-label">Total Técnicos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="tecnicos-activos-2">0</div>
+                    <div class="stat-label">Activos Ahora</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="tecnicos-inactivos">0</div>
+                    <div class="stat-label">Inactivos</div>
+                </div>
+            </div>
+            
+            <div id="technicians-container">
+                <div class="empty-state">
+                    <div class="empty-state-icon">👥</div>
+                    <p>No hay técnicos activos registrados</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analytics-section" style="display: none;">
+            <h2>📈 Análisis y Estadísticas</h2>
+            
+            <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                <h3>Distribución de Tipos de Incidentes</h3>
+                <div class="incidentes-distribucion">
+                    <div class="incidente-item">
+                        <div class="numero" style="color: #ff6b6b;" id="danos-fisicos">0</div>
+                        <div class="label">🔨 Daños Físicos</div>
+                    </div>
+                    <div class="incidente-item">
+                        <div class="numero" style="color: #ffd93d;" id="quema-equipo">0</div>
+                        <div class="label">🔥 Quema de Equipo</div>
+                    </div>
+                    <div class="incidente-item">
+                        <div class="numero" style="color: #6bcf7f;" id="corte-fibra">0</div>
+                        <div class="label">✂️ Corte de Fibra</div>
+                    </div>
+                    <div class="incidente-item">
+                        <div class="numero" style="color: #4d96ff;" id="otro">0</div>
+                        <div class="label">📝 Otros</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 12px;">
+                <h3>Técnicos Más Activos</h3>
+                <div id="tecnicos-activos-list" style="margin-top: 15px;">
+                    <p style="opacity: 0.6;">No hay datos disponibles</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Sistema de Automatización de Redes</p>
+    </footer>
+
+    <script src="../Codigo.js/admin.js"></script>
+</body>
+</html>

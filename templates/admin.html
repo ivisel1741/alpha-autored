@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrador - Sistema de Automatización</title>
+    <link rel="stylesheet" href="../Estilos.Css/admin_panel.css">
+    <style>
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #00eaff;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .reports-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .reports-table th,
+        .reports-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .reports-table th {
+            background: rgba(255, 255, 255, 0.1);
+            font-weight: 600;
+            color: #00eaff;
+        }
+        
+        .reports-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-pendiente {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+        
+        .status-progreso {
+            background: rgba(0, 123, 255, 0.2);
+            color: #007bff;
+        }
+        
+        .status-completado {
+            background: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+        }
+        
+        .tecnico-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .tecnico-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .tecnico-info h4 {
+            margin: 0 0 5px 0;
+            color: #00eaff;
+        }
+        
+        .tecnico-info p {
+            margin: 0;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .tecnico-status {
+            text-align: right;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .status-activo {
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-inactivo {
+            background: #dc3545;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .refresh-btn {
+            background: #00eaff;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .refresh-btn:hover {
+            background: #00d4d4;
+            transform: translateY(-1px);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            opacity: 0.6;
+        }
+        
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>👨‍💼 Panel de Supervisión</h1>
+        <div style="margin-left: auto;">
+            <span style="margin-right: 20px;">Bienvenido, {{ nombre }}</span>
+            <a href="{{ url_for('logout') }}" style="color: #00eaff; text-decoration: none;">Cerrar Sesión</a>
+        </div>
+    </header>
+
+    <nav>
+        <ul>
+            <li onclick="showSection('dashboard')">📊 Dashboard</li>
+            <li onclick="showSection('reports')">📋 Reportes</li>
+            <li onclick="showSection('technicians')">👥 Técnicos</li>
+            <li onclick="showSection('analytics')">📈 Análisis</li>
+        </ul>
+    </nav>
+
+    <main>
+        <!-- Dashboard Section -->
+        <section id="dashboard-section">
+            <h2>📊 Resumen General</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">{{ reportes|length }}</div>
+                    <div class="stat-label">Total Reportes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ reportes|selectattr('estado', 'equalto', 'pendiente')|list|length }}</div>
+                    <div class="stat-label">Pendientes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ tecnicos|length }}</div>
+                    <div class="stat-label">Técnicos Activos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ tecnicos|selectattr('estado', 'equalto', 'activo')|list|length }}</div>
+                    <div class="stat-label">En Línea</div>
+                </div>
+            </div>
+
+            <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 12px;">
+                <h3 style="margin-bottom: 15px;">🔔 Actividad Reciente</h3>
+                {% if reportes %}
+                    <div style="max-height: 200px; overflow-y: auto;">
+                        {% for reporte in reportes[-5:] %}
+                        <div style="padding: 10px; border-left: 3px solid #00eaff; margin-bottom: 10px; background: rgba(255,255,255,0.05);">
+                            <strong>{{ reporte.tecnico }}</strong> - {{ reporte.tipo.replace('_', ' ').title() }}
+                            <br><small style="opacity: 0.7;">{{ reporte.fecha }} - {{ reporte.ubicacion }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No hay actividad reciente</p>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports-section" style="display: none;">
+            <h2>📋 Reportes en Tiempo Real</h2>
+            
+            <button class="refresh-btn" onclick="location.reload()">🔄 Actualizar</button>
+            
+            {% if reportes %}
+                <table class="reports-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Técnico</th>
+                            <th>Tipo</th>
+                            <th>Descripción</th>
+                            <th>Ubicación</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reporte in reportes %}
+                        <tr>
+                            <td>#{{ reporte.id }}</td>
+                            <td>{{ reporte.tecnico }}</td>
+                            <td>{{ reporte.tipo.replace('_', ' ').title() }}</td>
+                            <td>{{ reporte.descripcion[:50] }}{% if reporte.descripcion|length > 50 %}...{% endif %}</td>
+                            <td>{{ reporte.ubicacion }}</td>
+                            <td>{{ reporte.fecha }}</td>
+                            <td>
+                                <span class="status-badge status-{{ reporte.estado }}">
+                                    {{ reporte.estado.title() }}
+                                </span>
+                            </td>
+                            <td>
+                                <button onclick="viewReport({{ reporte.id }})" style="background: #00eaff; color: #000; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
+                                    👁️ Ver
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <p>No hay reportes registrados</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Technicians Section -->
+        <section id="technicians-section" style="display: none;">
+            <h2>👥 Técnicos Activos</h2>
+            
+            <div class="stats-grid" style="margin-bottom: 30px;">
+                <div class="stat-card">
+                    <div class="stat-number">{{ tecnicos|length }}</div>
+                    <div class="stat-label">Total Técnicos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ tecnicos|selectattr('estado', 'equalto', 'activo')|list|length }}</div>
+                    <div class="stat-label">Activos Ahora</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ tecnicos|selectattr('estado', 'equalto', 'inactivo')|list|length }}</div>
+                    <div class="stat-label">Inactivos</div>
+                </div>
+            </div>
+            
+            {% if tecnicos %}
+                <div class="technicians-list">
+                    {% for tecnico in tecnicos %}
+                    <div class="tecnico-card">
+                        <div class="tecnico-info">
+                            <h4>{{ tecnico.nombre }}</h4>
+                            <p>📍 {{ tecnico.direccion }}, {{ tecnico.poblado }}</p>
+                            <small style="opacity: 0.6;">Última actualización: {{ tecnico.ultima_actualizacion }}</small>
+                        </div>
+                        <div class="tecnico-status">
+                            <span class="status-indicator status-{{ tecnico.estado }}"></span>
+                            <span>{{ tecnico.estado.title() }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">👥</div>
+                    <p>No hay técnicos activos registrados</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analytics-section" style="display: none;">
+            <h2>📈 Análisis y Estadísticas</h2>
+            
+            <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                <h3>Distribución de Tipos de Incidentes</h3>
+                {% set danos_fisicos = reportes|selectattr('tipo', 'equalto', 'danos_fisicos')|list|length %}
+                {% set quema_equipo = reportes|selectattr('tipo', 'equalto', 'quema_equipo')|list|length %}
+                {% set corte_fibra = reportes|selectattr('tipo', 'equalto', 'corte_fibra')|list|length %}
+                {% set otro = reportes|selectattr('tipo', 'equalto', 'otro')|list|length %}
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 15px;">
+                    <div style="text-align: center; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                        <div style="font-size: 1.5rem; font-weight: bold; color: #ff6b6b;">{{ danos_fisicos }}</div>
+                        <div style="font-size: 0.9rem;">🔨 Daños Físicos</div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                        <div style="font-size: 1.5rem; font-weight: bold; color: #ffd93d;">{{ quema_equipo }}</div>
+                        <div style="font-size: 0.9rem;">🔥 Quema de Equipo</div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                        <div style="font-size: 1.5rem; font-weight: bold; color: #6bcf7f;">{{ corte_fibra }}</div>
+                        <div style="font-size: 0.9rem;">✂️ Corte de Fibra</div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                        <div style="font-size: 1.5rem; font-weight: bold; color: #4d96ff;">{{ otro }}</div>
+                        <div style="font-size: 0.9rem;">📝 Otros</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 12px;">
+                <h3>Técnicos Más Activos</h3>
+                <div style="margin-top: 15px;">
+                    <div style="margin-top: 15px;">
+                    {% set reportes_por_tecnico = {} %}
+                    {% for reporte in reportes %}
+                        {% set tecnico_nombre = reporte.tecnico %}
+                        {% if tecnico_nombre in reportes_por_tecnico %}
+                            {% set _ = reportes_por_tecnico.update({tecnico_nombre: reportes_por_tecnico[tecnico_nombre] + 1}) %}
+                        {% else %}
+                            {% set _ = reportes_por_tecnico.update({tecnico_nombre: 1}) %}
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% for tecnico, count in reportes_por_tecnico.items() %}
+                    <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <span>{{ tecnico }}</span>
+                        <span style="color: #00eaff; font-weight: bold;">{{ count }} reportes</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Sistema de Automatización de Redes</p>
+    </footer>
+
+    <script>
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('main section').forEach(sec => {
+                sec.style.display = 'none';
+            });
+            
+            // Show selected section
+            document.getElementById(section + '-section').style.display = 'block';
+            
+            // Update nav active state
+            document.querySelectorAll('nav li').forEach(li => {
+                li.style.background = 'transparent';
+            });
+            event.target.style.background = 'rgba(255, 255, 255, 0.15)';
+        }
+        
+        function viewReport(reportId) {
+            alert('Ver detalles del reporte #' + reportId + '\n\nEn una implementación completa, esto abriría una ventana modal con todos los detalles del reporte.');
+        }
+        
+        // Auto-refresh cada 30 segundos para datos en tiempo real
+        setInterval(() => {
+            console.log('Actualizando datos en tiempo real...');
+            // Aquí podrías hacer una llamada AJAX para actualizar los datos
+        }, 30000);
+        
+        // Set dashboard as default
+        document.getElementById('dashboard-section').style.display = 'block';
+        document.querySelectorAll('nav li')[0].style.background = 'rgba(255, 255, 255, 0.15)';
+    </script>
+</body>
+</html>

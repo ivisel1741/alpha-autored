@@ -1,0 +1,285 @@
+/* Reset básico */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Fondo general */
+body {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #fff;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    grid-template-rows: 70px 1fr 50px;
+    grid-template-areas:
+        "header header"
+        "nav main"
+        "footer footer";
+}
+
+/* Header */
+header {
+    grid-area: header;
+    background: rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    padding: 0 25px;
+    box-shadow: 0 4px 10px rgba(0,0,0,.4);
+}
+
+header h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+/* Navegación lateral */
+nav {
+    grid-area: nav;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 25px 0;
+}
+
+nav ul {
+    list-style: none;
+}
+
+nav ul li {
+    padding: 15px 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+nav ul li:hover {
+    background: rgba(255, 255, 255, 0.15);
+    padding-left: 35px;
+}
+
+/* Main */
+main {
+    grid-area: main;
+    padding: 40px;
+}
+
+section {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.4);
+}
+
+section h2 {
+    margin-bottom: 10px;
+    font-size: 1.8rem;
+}
+
+section p {
+    font-size: 1rem;
+    opacity: 0.85;
+}
+
+/* Footer */
+footer {
+    grid-area: footer;
+    background: rgba(0, 0, 0, 0.35);
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0 25px;
+}
+
+footer a {
+    color: #00eaff;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+footer a:hover {
+    color: #ffffff;
+}
+
+/* Estilos adicionales para el panel de administración */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.15);
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #00eaff;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+.reports-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.reports-table th,
+.reports-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.reports-table th {
+    background: rgba(255, 255, 255, 0.1);
+    font-weight: 600;
+    color: #00eaff;
+}
+
+.reports-table tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.status-pendiente {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+}
+
+.status-progreso {
+    background: rgba(0, 123, 255, 0.2);
+    color: #007bff;
+}
+
+.status-completado {
+    background: rgba(40, 167, 69, 0.2);
+    color: #28a745;
+}
+
+.tecnico-card {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.tecnico-card:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.tecnico-info h4 {
+    margin: 0 0 5px 0;
+    color: #00eaff;
+}
+
+.tecnico-info p {
+    margin: 0;
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+.tecnico-status {
+    text-align: right;
+}
+
+.status-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.status-activo {
+    background: #28a745;
+    animation: pulse 2s infinite;
+}
+
+.status-inactivo {
+    background: #dc3545;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.refresh-btn {
+    background: #00eaff;
+    color: #000;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    margin-bottom: 20px;
+}
+
+.refresh-btn:hover {
+    background: #00d4d4;
+    transform: translateY(-1px);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    opacity: 0.6;
+}
+
+.empty-state-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
+
+/* Estilos para sección de análisis */
+.incidentes-distribucion {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.incidente-item {
+    text-align: center;
+    padding: 15px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+}
+
+.incidente-item .numero {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.incidente-item .label {
+    font-size: 0.9rem;
+}

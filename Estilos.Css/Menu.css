@@ -1,0 +1,111 @@
+/* 1. Reseteo y Contenedor Básico (Asegúrate de tener estos estilos) */
+/* === Estilos globales === */
+body {
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  background-color: #f0f2f5;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* === Contenedor lateral === */
+.sidebar {
+  width: 280px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  padding: 20px 0;
+  transition: box-shadow 0.3s ease;
+}
+
+.sidebar:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* === Menú === */
+.menu ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.menu-item {
+  padding: 12px 20px;
+  border-bottom: 1px solid #eee;
+  transition: background-color 0.2s ease;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-item:hover {
+  background-color: #e6f4ff;
+}
+
+/* === Enlace completo del ítem === */
+.menu-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* === Botón "Ir" === */
+.menu-button {
+  background-color: #28a745;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  font-size: 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  flex-shrink: 0;
+}
+
+.menu-button:hover {
+  background-color: #218838;
+}
+
+/* === Texto del enlace === */
+.menu-text {
+  flex-grow: 1;
+  margin-left: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #007bff;
+  text-transform: capitalize;
+}
+
+/* === Icono de favorito === */
+.favorite-icon {
+  font-size: 18px;
+  color: #bbb;
+  margin-left: 10px;
+  transition: color 0.2s ease;
+}
+
+.favorite-icon:hover {
+  color: gold;
+}
+
+/* === Responsivo para pantallas pequeñas === */
+@media (max-width: 480px) {
+  .sidebar {
+    width: 90%;
+    margin: 0 auto;
+  }
+
+  .menu-button {
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+
+  .menu-text {
+    font-size: 15px;
+  }
+}

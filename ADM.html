@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Administración</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../Alphared/Estilos.Css/admin_panel.css">
+</head>
+<body>
+
+    <header>
+        <h1>Panel de Administración</h1>
+    </header>
+
+    <nav>
+        <ul>
+            <li onclick="mostrarSeccion('dashboard')">Dashboard</li>
+            <li onclick="mostrarSeccion('usuarios')">Usuarios</li>
+            <li onclick="mostrarSeccion('reportes')">Reportes</li>
+            <li onclick="mostrarSeccion('configuracion')">Configuración</li>
+        </ul>
+    </nav>
+
+    <main>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="panel-seccion">
+            <h2>Bienvenido al Panel de Administración</h2>
+            <p>
+                Esperamos que tenga un excelente día. Desde aquí podrá gestionar
+                de manera eficiente todos los módulos del sistema, supervisar la
+                información y realizar configuraciones administrativas con seguridad.
+            </p>
+        </section>
+
+        <!-- USUARIOS -->
+        <section id="usuarios" class="panel-seccion" style="display:none;">
+            <h2>Gestión de Usuarios</h2>
+            <p>Aquí se podrán crear, editar y eliminar usuarios del sistema.</p>
+        </section>
+
+        <!-- REPORTES -->
+        <section id="reportes" class="panel-seccion" style="display:none;">
+            <h2>Reportes</h2>
+            <p>Visualización de reportes y estadísticas generales del sistema.</p>
+        </section>
+
+        <!-- CONFIGURACIÓN -->
+        <section id="configuracion" class="panel-seccion" style="display:none;">
+            <h2>Configuración</h2>
+            <p>Ajustes generales, parámetros del sistema y opciones administrativas.</p>
+        </section>
+
+    </main>
+
+    <footer>
+        <a href="admin_logout.php">Cerrar sesión</a>
+    </footer>
+
+    <!-- JS SIMPLE SOLO VISUAL -->
+    <script>
+        function mostrarSeccion(id) {
+            const secciones = document.querySelectorAll('.panel-seccion');
+            secciones.forEach(seccion => {
+                seccion.style.display = 'none';
+            });
+
+            document.getElementById(id).style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>

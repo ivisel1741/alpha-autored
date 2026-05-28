@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Técnico - Sistema de Automatización</title>
+    <link rel="stylesheet" href="../Estilos.Css/usuario.css">
+</head>
+<body>
+    <div class="container">
+        <header style="text-align: center; margin-bottom: 30px;">
+            <h1>🔧 Panel del Técnico</h1>
+            <p style="opacity: 0.8;">Bienvenido, <span id="nombre-usuario">Cargando...</span></p>
+            <a href="Login.html" style="color: #00ffff; text-decoration: none; font-size: 0.9rem;">Cerrar Sesión</a>
+        </header>
+
+        <!-- Sección de Crear Reportes -->
+        <section>
+            <h2>📋 Crear Reporte de Incidente</h2>
+            <form id="reporte-form" onsubmit="crearReporte(event)">
+                <label for="tipo-reporte">Tipo de Incidente:</label>
+                <select id="tipo-reporte" name="tipo-reporte" required>
+                    <option value="">Selecciona un tipo...</option>
+                    <option value="danos_fisicos">🔨 Daños Físicos</option>
+                    <option value="quema_equipo">🔥 Quema de Equipo</option>
+                    <option value="corte_fibra">✂️ Corte de Fibra</option>
+                    <option value="otro">📝 Otro</option>
+                </select>
+                
+                <label for="descripcion">Descripción del Incidente:</label>
+                <textarea id="descripcion" name="descripcion" rows="4" placeholder="Describe detalladamente lo ocurrido..." required></textarea>
+                
+                <label for="ubicacion-reporte">Ubicación del Incidente:</label>
+                <input type="text" id="ubicacion-reporte" name="ubicacion-reporte" placeholder="Dirección o referencia de la ubicación" required>
+                
+                <button type="submit">📤 Enviar Reporte</button>
+            </form>
+        </section>
+
+        <!-- Sección de Scripts de Automatización -->
+        <section>
+            <h2>⚙️ Scripts de Automatización</h2>
+            <div class="scripts-container">
+                <p style="margin-bottom: 20px;">Busca y descarga scripts para automatizar tareas de configuración:</p>
+                
+                <div class="search-box" style="margin-bottom: 20px;">
+                    <input type="text" id="search-scripts" placeholder="🔍 Buscar scripts...">
+                </div>
+                
+                <div class="scripts-list" id="scripts-list">
+                    <div class="script-item">
+                        <span>📄 Configuración Automática de Router</span>
+                        <button onclick="descargarScript('Configuración Automática de Router')">⬇️ Descargar</button>
+                    </div>
+                    <div class="script-item">
+                        <span>📄 Diagnóstico de Red</span>
+                        <button onclick="descargarScript('Diagnóstico de Red')">⬇️ Descargar</button>
+                    </div>
+                    <div class="script-item">
+                        <span>📄 Reinicio de Servicios</span>
+                        <button onclick="descargarScript('Reinicio de Servicios')">⬇️ Descargar</button>
+                    </div>
+                    <div class="script-item">
+                        <span>📄 Backup de Configuración</span>
+                        <button onclick="descargarScript('Backup de Configuración')">⬇️ Descargar</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Registro de Ubicación -->
+        <section>
+            <h2>📍 Registrar Ubicación Actual</h2>
+            <form id="ubicacion-form" onsubmit="registrarUbicacion(event)">
+                <label for="direccion">Dirección Exacta:</label>
+                <input type="text" id="direccion" name="direccion" placeholder="Calle, número, colonia..." required>
+                
+                <label for="poblado">Poblado/Colonia:</label>
+                <input type="text" id="poblado" name="poblado" placeholder="Nombre del poblado o colonia" required>
+                
+                <button type="submit">📍 Registrar Ubicación</button>
+            </form>
+            
+            <div style="margin-top: 20px; padding: 15px; background: rgba(0,255,255,0.1); border-radius: 8px;">
+                <p style="font-size: 0.9rem; opacity: 0.8;">
+                    💡 <strong>Tip:</strong> Mantén tu ubicación actualizada para que el supervisor pueda asignarte tareas cercanas.
+                </p>
+            </div>
+        </section>
+
+        <!-- Resumen de Actividad -->
+        <section style="background: rgba(0,255,255,0.05); border: 1px solid rgba(0,255,255,0.3);">
+            <h2>📊 Mi Actividad</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; text-align: center;">
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+                    <div class="stat-number" style="font-size: 2rem; font-weight: bold; color: #00ffff;">0</div>
+                    <div style="font-size: 0.9rem; opacity: 0.8;">Reportes Hoy</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+                    <div class="stat-number" style="font-size: 2rem; font-weight: bold; color: #00ffff;">0</div>
+                    <div style="font-size: 0.9rem; opacity: 0.8;">Scripts Descargados</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+                    <div class="stat-number" style="font-size: 2rem; font-weight: bold; color: #00ffff;">Activo</div>
+                    <div style="font-size: 0.9rem; opacity: 0.8;">Estado</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="flash-message" class="flash-message"></div>
+
+    <script src="../Codigo.js/usuario_panel.js"></script>
+</body>
+</html>

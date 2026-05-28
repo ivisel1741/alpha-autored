@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrador - Sistema de Automatización</title>
+    <link rel="stylesheet" href="../Estilos.Css/admin_panel.css">
+</head>
+<body>
+    <header>
+        <h1>👨‍💼 Panel de Supervisión</h1>
+        <div style="margin-left: auto;">
+            <span style="margin-right: 20px;">Bienvenido, <span id="nombre-admin">Cargando...</span></span>
+            <a href="#" onclick="logout()" style="color: #00eaff; text-decoration: none;">Cerrar Sesión</a>
+        </div>
+    </header>
+
+    <nav>
+        <ul>
+            <li onclick="showSection('dashboard')" style="background: rgba(255, 255, 255, 0.15);">📊 Dashboard</li>
+            <li onclick="showSection('reports')">📋 Reportes</li>
+            <li onclick="showSection('equipment')">🔧 Equipos</li>
+            <li onclick="showSection('automation')">⚙️ Automatización</li>
+        </ul>
+    </nav>
+
+    <main>
+        <!-- Dashboard Section -->
+        <section id="dashboard-section">
+            <h2>📊 Resumen General</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="total-equipment">0</div>
+                    <div class="stat-label">Total Equipos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="active-equipment">0</div>
+                    <div class="stat-label">Equipos Activos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="total-configs">0</div>
+                    <div class="stat-label">Configuraciones</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="today-configs">0</div>
+                    <div class="stat-label">Config. Hoy</div>
+                </div>
+            </div>
+
+            <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 12px;">
+                <h3 style="margin-bottom: 15px;">🔔 Actividad Reciente</h3>
+                <div id="recent-logs" style="max-height: 200px; overflow-y: auto;">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>Cargando actividad...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports-section" style="display: none;">
+            <h2>📋 Reportes en Tiempo Real</h2>
+            
+            <button class="refresh-btn" onclick="loadReports()">🔄 Actualizar</button>
+            
+            <div id="reports-container">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <p>Cargando reportes...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Equipment Section -->
+        <section id="equipment-section" style="display: none;">
+            <h2>🔧 Gestión de Equipos</h2>
+            
+            <button class="refresh-btn" onclick="loadEquipment()">🔄 Actualizar</button>
+            <button class="refresh-btn" onclick="showAddEquipmentModal()" style="background: #28a745;">➕ Agregar Equipo</button>
+            
+            <div id="equipment-container">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🔧</div>
+                    <p>Cargando equipos...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Automation Section -->
+        <section id="automation-section" style="display: none;">
+            <h2>⚙️ Automatización de Red</h2>
+            
+            <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                <h3>Ejecutar Comandos Python</h3>
+                <p style="margin-bottom: 15px;">Usa los scripts Python para automatizar tareas de red:</p>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                    <button onclick="executePythonScript('backup_all')" style="background: #007bff;">💾 Backup Completo</button>
+                    <button onclick="executePythonScript('restart_services')" style="background: #ffc107;">🔄 Reiniciar Servicios</button>
+                    <button onclick="executePythonScript('check_status')" style="background: #28a745;">🔍 Verificar Estado</button>
+                    <button onclick="executePythonScript('update_configs')" style="background: #6f42c1;">⚙️ Actualizar Configs</button>
+                </div>
+            </div>
+            
+            <div id="automation-results" style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 12px;">
+                <h3>Resultados de Automatización</h3>
+                <div id="automation-output" style="font-family: monospace; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 5px; min-height: 100px;">
+                    <p style="color: #888;">Esperando ejecución...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Sistema de Automatización de Redes</p>
+    </footer>
+
+    <!-- Modal para agregar equipo -->
+    <div id="add-equipment-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000;">
+        <div style="position: relative; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a1a1a; padding: 30px; border-radius: 15px; max-width: 500px; width: 90%;">
+            <h3 style="margin-bottom: 20px;">➕ Agregar Nuevo Equipo</h3>
+            
+            <form id="add-equipment-form" onsubmit="addEquipment(event)">
+                <label style="display: block; margin-bottom: 5px;">Nombre del Equipo:</label>
+                <input type="text" id="nombre-equipo" required style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 5px; border: none; background: rgba(255,255,255,0.1); color: white;">
+                
+                <label style="display: block; margin-bottom: 5px;">Tipo:</label>
+                <select id="tipo-equipo" required style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 5px; border: none; background: rgba(255,255,255,0.1); color: white;">
+                    <option value="">Seleccionar...</option>
+                    <option value="Router">🌐 Router</option>
+                    <option value="Switch">🔀 Switch</option>
+                    <option value="ONT">💡 ONT</option>
+                    <option value="Otro">📦 Otro</option>
+                </select>
+                
+                <label style="display: block; margin-bottom: 5px;">Dirección IP:</label>
+                <input type="text" id="direccion-ip" required style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 5px; border: none; background: rgba(255,255,255,0.1); color: white;">
+                
+                <label style="display: block; margin-bottom: 5px;">Dirección MAC (opcional):</label>
+                <input type="text" id="mac-address" style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 5px; border: none; background: rgba(255,255,255,0.1); color: white;">
+                
+                <label style="display: block; margin-bottom: 5px;">Ubicación:</label>
+                <input type="text" id="ubicacion" style="width: 100%; padding: 10px; margin-bottom: 20px; border-radius: 5px; border: none; background: rgba(255,255,255,0.1); color: white;">
+                
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" style="background: #28a745;">➕ Agregar</button>
+                    <button type="button" onclick="hideAddEquipmentModal()" style="background: #dc3545;">❌ Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../Codigo.js/admin_panel.js"></script>
+    <script>
+        const API_BASE_URL = '../Codigo.php';
+
+        // Verificar autenticación al cargar
+        window.onload = function() {
+            loadDashboard();
+            // Cargar nombre del usuario (podríamos obtenerlo desde PHP)
+            document.getElementById('nombre-admin').textContent = 'Administrador';
+        };
+
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('main section').forEach(sec => {
+                sec.style.display = 'none';
+            });
+            
+            // Show selected section
+            document.getElementById(section + '-section').style.display = 'block';
+            
+            // Update nav active state
+            document.querySelectorAll('nav li').forEach(li => {
+                li.style.background = 'transparent';
+            });
+            event.target.style.background = 'rgba(255, 255, 255, 0.15)';
+            
+            // Load data for section
+            if (section === 'dashboard') {
+                loadDashboard();
+            } else if (section === 'reports') {
+                loadReports();
+            } else if (section === 'equipment') {
+                loadEquipment();
+            }
+        }
+
+        async function loadDashboard() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/dashboard.php`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateDashboardStats(data.network_status);
+                    updateRecentLogs(data.recent_logs);
+                }
+            } catch (error) {
+                console.error('Error cargando dashboard:', error);
+            }
+        }
+
+        function updateDashboardStats(networkStatus) {
+            document.getElementById('total-equipment').textContent = networkStatus.total_equipment;
+            document.getElementById('active-equipment').textContent = networkStatus.by_status['Activo'] || 0;
+            document.getElementById('total-configs').textContent = networkStatus.config_stats.total;
+            document.getElementById('today-configs').textContent = networkStatus.config_stats.today;
+        }
+
+        function updateRecentLogs(logs) {
+            const logsContainer = document.getElementById('recent-logs');
+            
+            if (logs.length === 0) {
+                logsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No hay actividad reciente</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            logsContainer.innerHTML = logs.map(log => `
+                <div style="padding: 10px; border-left: 3px solid #00eaff; margin-bottom: 10px; background: rgba(255,255,255,0.05);">
+                    <strong>${log.nombre_usuario || 'Sistema'}</strong> - ${log.accion}
+                    <br><small style="opacity: 0.7;">${new Date(log.fecha_hora).toLocaleString('es-ES')}</small>
+                </div>
+            `).join('');
+        }
+
+        async function loadReports() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/reports.php`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateReportsTable(data.reports);
+                }
+            } catch (error) {
+                console.error('Error cargando reportes:', error);
+            }
+        }
+
+        function updateReportsTable(reports) {
+            const container = document.getElementById('reports-container');
+            
+            if (reports.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>No hay reportes registrados</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = `
+                <table class="reports-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Equipo</th>
+                            <th>IP</th>
+                            <th>Comando</th>
+                            <th>Usuario</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${reports.map(report => `
+                            <tr>
+                                <td>${report.id_configuracion}</td>
+                                <td>${report.nombre_equipo}</td>
+                                <td>${report.direccion_ip}</td>
+                                <td>${report.comando.substring(0, 30)}...</td>
+                                <td>${report.nombre_usuario}</td>
+                                <td>${new Date(report.fecha_configuracion).toLocaleString('es-ES')}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function loadEquipment() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/equipment.php`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateEquipmentList(data.equipment);
+                }
+            } catch (error) {
+                console.error('Error cargando equipos:', error);
+            }
+        }
+
+        function updateEquipmentList(equipment) {
+            const container = document.getElementById('equipment-container');
+            
+            if (equipment.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔧</div>
+                        <p>No hay equipos registrados</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = equipment.map(eq => `
+                <div class="tecnico-card">
+                    <div class="tecnico-info">
+                        <h4>${eq.nombre_equipo}</h4>
+                        <p>📍 ${eq.ubicacion || 'Sin ubicación'}</p>
+                        <p>🌐 ${eq.direccion_ip}</p>
+                        <small>Tipo: ${eq.tipo_equipo}</small>
+                    </div>
+                    <div class="tecnico-status">
+                        <span class="status-indicator status-${eq.estado === 'Activo' ? 'activo' : 'inactivo'}"></span>
+                        <span>${eq.estado}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showAddEquipmentModal() {
+            document.getElementById('add-equipment-modal').style.display = 'block';
+        }
+
+        function hideAddEquipmentModal() {
+            document.getElementById('add-equipment-modal').style.display = 'none';
+            document.getElementById('add-equipment-form').reset();
+        }
+
+        async function addEquipment(event) {
+            event.preventDefault();
+            
+            const equipmentData = {
+                nombre_equipo: document.getElementById('nombre-equipo').value,
+                tipo_equipo: document.getElementById('tipo-equipo').value,
+                direccion_ip: document.getElementById('direccion-ip').value,
+                mac_address: document.getElementById('mac-address').value || null,
+                ubicacion: document.getElementById('ubicacion').value || null
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/equipment.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(equipmentData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    hideAddEquipmentModal();
+                    loadEquipment();
+                    showFlashMessage('✅ Equipo agregado exitosamente');
+                } else {
+                    showFlashMessage('❌ Error: ' + data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error agregando equipo:', error);
+                showFlashMessage('❌ Error de conexión', 'error');
+            }
+        }
+
+        async function logout() {
+            try {
+                await fetch(`${API_BASE_URL}/logout.php`, {
+                    method: 'POST'
+                });
+            } catch (error) {
+                console.error('Error en logout:', error);
+            }
+            
+            window.location.href = 'Login_PHP.html';
+        }
+
+        function executePythonScript(scriptType) {
+            const output = document.getElementById('automation-output');
+            output.innerHTML = `<p style="color: #ffc107;">🔄 Ejecutando script Python: ${scriptType}...</p>`;
+            
+            // Simular ejecución de script Python
+            setTimeout(() => {
+                output.innerHTML = `
+                    <p style="color: #28a745;">✅ Script ejecutado exitosamente</p>
+                    <p style="color: #888;">Script: ${scriptType}.py</p>
+                    <p style="color: #888;">Timestamp: ${new Date().toLocaleString('es-ES')}</p>
+                    <p style="color: #888;">Para ejecutar realmente, usa: python ${scriptType}.py</p>
+                `;
+            }, 2000);
+        }
+
+        function showFlashMessage(message, type = 'success') {
+            const flashDiv = document.createElement('div');
+            flashDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px;
+                border-radius: 8px;
+                z-index: 1000;
+                background: ${type === 'success' ? '#28a745' : '#dc3545'};
+                color: white;
+                animation: slideIn 0.3s ease;
+            `;
+            flashDiv.textContent = message;
+            
+            document.body.appendChild(flashDiv);
+            
+            setTimeout(() => {
+                flashDiv.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(flashDiv);
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
