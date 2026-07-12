@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Equipos - ALPHAIRED</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Variables y Base (Mantenemos tu identidad corporativa) */
+        :root {
+            --rojo-principal: #F03838;
+            --rojo-oscuro: #C82020;
+            --azul-barra: #0066FF;
+            --gris-fondo: #F4F7FE;
+            --blanco-puro: #FFFFFF;
+            --texto-oscuro: #2B3674;
+            --texto-gris: #A3AED0;
+            --texto-claro: #FFFFFF;
+            --sombra-tarjeta: 0px 4px 15px rgba(0, 0, 0, 0.05);
+            --sombra-modal: 0px 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; height: 100vh; background-color: var(--gris-fondo); overflow: hidden; }
+
+        /* --- SIDEBAR Y TOP BAR --- */
+        .sidebar { width: 260px; background-color: var(--rojo-principal); color: var(--texto-claro); display: flex; flex-direction: column; z-index: 10; }
+        .logo-container { background-color: var(--blanco-puro); padding: 25px 20px; text-align: center; border-bottom: 3px solid var(--rojo-oscuro); }
+        .logo-container h1 { color: var(--rojo-principal); font-size: 18px; letter-spacing: 2.5px; font-weight: 700; }
+        .panel-title { background-color: rgba(0, 0, 0, 0.1); padding: 15px 20px; font-size: 13px; font-weight: 600; text-transform: uppercase; }
+        .menu { display: flex; flex-direction: column; padding: 20px 15px; gap: 8px; flex: 1; }
+        .menu a { color: var(--texto-claro); text-decoration: none; padding: 12px 15px; border-radius: 8px; font-size: 15px; font-weight: 500; transition: all 0.3s ease; }
+        .menu a:hover, .menu a.activo { background-color: rgba(255, 255, 255, 0.15); }
+        .logout-btn { padding: 20px; background: rgba(0, 0, 0, 0.1); border: none; color: white; cursor: pointer; font-weight: 600; }
+
+        .main-content { flex: 1; padding: 30px; display: flex; flex-direction: column; overflow-y: auto; position: relative; }
+        .top-bar { background-color: var(--azul-barra); border-radius: 16px; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; color: white; box-shadow: 0 10px 20px rgba(0, 102, 255, 0.2); }
+        
+        .search-box { display: flex; align-items: center; background-color: rgba(255, 255, 255, 0.2); border-radius: 30px; padding: 8px 15px; width: 300px; }
+        .search-box input { background: transparent; border: none; color: white; outline: none; margin-left: 10px; width: 100%; }
+        .search-box input::placeholder { color: rgba(255, 255, 255, 0.7); }
+        
+        .user-profile { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .user-avatar { width: 35px; height: 35px; background-color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--azul-barra); font-weight: bold; }
+
+        /* --- CABECERA Y TABLA --- */
+        .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .header-title { color: var(--texto-oscuro); font-size: 26px; font-weight: 700; }
+        
+        .btn-primary { background-color: var(--azul-barra); color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; transition: background 0.3s; display: flex; align-items: center; gap: 8px; }
+        .btn-primary:hover { background-color: #0052CC; }
+
+        .main-panel { background-color: var(--blanco-puro); border-radius: 16px; flex: 1; padding: 25px; box-shadow: var(--sombra-tarjeta); }
+        .table-container { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 16px 20px; border-bottom: 1px solid #E9EDF7; color: var(--texto-oscuro); font-size: 14px; }
+        th { color: var(--texto-gris); font-weight: 600; font-size: 13px; text-transform: uppercase; }
+        tbody tr:hover { background-color: #F8F9FA; }
+        
+        .estado-badge { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-block; text-align: center; min-width: 90px; }
+        .estado-activo { background-color: #05CD99; color: white; }
+        .estado-inactivo { background-color: #EE5D50; color: white; }
+        .estado-mantenimiento { background-color: #FFCE20; color: #333; }
+
+        .btn-accion { background: none; border: none; cursor: pointer; padding: 5px; color: var(--texto-gris); transition: color 0.3s; }
+        .btn-accion:hover.edit { color: var(--azul-barra); }
+        .btn-accion:hover.delete { color: var(--rojo-principal); }
+
+        /* --- MODAL (NUEVO EQUIPO) --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.4); display: flex; justify-content: center; align-items: center; z-index: 100; opacity: 0; visibility: hidden; transition: all 0.3s ease; backdrop-filter: blur(3px); }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        
+        .modal-content { background: var(--blanco-puro); width: 500px; border-radius: 16px; padding: 30px; box-shadow: var(--sombra-modal); transform: translateY(-20px); transition: transform 0.3s ease; }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1px solid #E9EDF7; padding-bottom: 15px; }
+        .modal-header h3 { color: var(--texto-oscuro); font-size: 20px; }
+        .btn-close { background: none; border: none; font-size: 24px; color: var(--texto-gris); cursor: pointer; }
+        
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group.full-width { grid-column: span 2; }
+        
+        .form-group label { font-size: 13px; font-weight: 600; color: var(--texto-gris); }
+        .form-control { padding: 10px 15px; border: 1px solid #E9EDF7; border-radius: 8px; font-size: 14px; background-color: #F8F9FA; outline: none; transition: border-color 0.3s; width: 100%; }
+        .form-control:focus { border-color: var(--azul-barra); background-color: white; }
+        
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px; }
+        .btn-secondary { background-color: #E2E8F0; color: #475569; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div>
+            <div class="logo-container">
+                <div style="color: var(--rojo-principal); font-size: 36px; font-weight: 800; line-height: 1;">∞</div>
+                <h1>ALPHAIRED</h1>
+            </div>
+            <div class="panel-title">Panel de Admin</div>
+            <nav class="menu">
+                <a href="../Dashboard.html">Resumen</a>
+                <a href="../Reports/Reportes.html">Reportes</a>
+                <a href="./Equipos/Equipos.html" class="activo">Equipos</a>
+                <a href="../Automatizacion/Automatización.html">Automatización</a>
+                <a href="../Ajustes.html">Ajustes</a>
+                <a href="../Tecnicos.html">Técnicos</a>
+            </nav>
+        </div>
+        <button class="logout-btn">Cerrar Sesión</button>
+    </aside>
+
+    <main class="main-content">
+        
+        <div class="top-bar">
+            <div class="search-box">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" id="buscador-equipos" placeholder="Buscar por IP, MAC o Nombre...">
+            </div>
+            <div class="user-profile">
+                <div class="user-avatar">JC</div>
+                <span style="font-weight: 500; font-size: 14px;">Ing. Juan Carlos</span>
+            </div>
+        </div>
+        
+        <div class="header-actions">
+            <h2 class="header-title">Inventario de Equipos</h2>
+            <button class="btn-primary" onclick="abrirModal()">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+                Nuevo Equipo
+            </button>
+        </div>
+
+        <div class="main-panel">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre del Equipo</th>
+                            <th>Tipo</th>
+                            <th>Dirección IP</th>
+                            <th>MAC Address</th>
+                            <th>Ubicación</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-equipos">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="modal-equipo">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modal-titulo">Registrar Nuevo Equipo</h3>
+                    <button class="btn-close" onclick="cerrarModal()">&times;</button>
+                </div>
+                <form id="form-equipo">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label>Nombre del Equipo</label>
+                            <input type="text" id="nombre_equipo" class="form-control" required placeholder="Ej. Router Borde Principal">
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo de Equipo</label>
+                            <select id="tipo_equipo" class="form-control" required>
+                                <option value="Router">Router</option>
+                                <option value="Switch">Switch</option>
+                                <option value="ONT">ONT</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Estado</label>
+                            <select id="estado" class="form-control" required>
+                                <option value="Activo">Activo</option>
+                                <option value="Inactivo">Inactivo</option>
+                                <option value="Mantenimiento">Mantenimiento</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Dirección IP</label>
+                            <input type="text" id="direccion_ip" class="form-control" required placeholder="192.168.x.x">
+                        </div>
+                        <div class="form-group">
+                            <label>MAC Address</label>
+                            <input type="text" id="mac_address" class="form-control" placeholder="00:1B:44:11:3A:B7">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Ubicación</label>
+                            <input type="text" id="ubicacion" class="form-control" required placeholder="Ej. Rack Principal, Piso 2">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-secondary" onclick="cerrarModal()">Cancelar</button>
+                        <button type="submit" class="btn-primary">Guardar Equipo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="../js/equipos.js"></script>
+</body>
+</html>

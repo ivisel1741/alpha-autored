@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes - ALPHAIRED</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* (Conserva aquí las variables y estilos base del dashboard anterior) */
+        :root {
+            --rojo-principal: #F03838;
+            --rojo-oscuro: #C82020;
+            --azul-barra: #0066FF;
+            --gris-fondo: #F4F7FE;
+            --blanco-puro: #FFFFFF;
+            --texto-oscuro: #2B3674;
+            --texto-gris: #A3AED0;
+            --texto-claro: #FFFFFF;
+            --sombra-tarjeta: 0px 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; height: 100vh; background-color: var(--gris-fondo); overflow: hidden; }
+
+        /* --- SIDEBAR Y TOP BAR (Mismos estilos del dashboard) --- */
+        .sidebar { width: 260px; background-color: var(--rojo-principal); color: var(--texto-claro); display: flex; flex-direction: column; z-index: 10; }
+        .logo-container { background-color: var(--blanco-puro); padding: 25px 20px; text-align: center; border-bottom: 3px solid var(--rojo-oscuro); }
+        .logo-container h1 { color: var(--rojo-principal); font-size: 18px; letter-spacing: 2.5px; font-weight: 700; }
+        .panel-title { background-color: rgba(0, 0, 0, 0.1); padding: 15px 20px; font-size: 13px; font-weight: 600; text-transform: uppercase; }
+        .menu { display: flex; flex-direction: column; padding: 20px 15px; gap: 8px; flex: 1; }
+        .menu a { color: var(--texto-claro); text-decoration: none; padding: 12px 15px; border-radius: 8px; font-size: 15px; font-weight: 500; transition: all 0.3s ease; }
+        .menu a:hover, .menu a.activo { background-color: rgba(255, 255, 255, 0.15); }
+        .logout-btn { padding: 20px; background: rgba(0, 0, 0, 0.1); border: none; color: white; cursor: pointer; font-weight: 600; }
+
+        .main-content { flex: 1; padding: 30px; display: flex; flex-direction: column; overflow-y: auto; }
+        .top-bar { background-color: var(--azul-barra); border-radius: 16px; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; color: white; }
+        .user-profile { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .user-avatar { width: 35px; height: 35px; background-color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--azul-barra); font-weight: bold; }
+        
+        .header-title { color: var(--texto-oscuro); font-size: 26px; font-weight: 700; margin-bottom: 20px; }
+
+        /* --- NUEVOS ESTILOS: PANEL DE FILTROS --- */
+        .filter-card {
+            background-color: var(--blanco-puro);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: var(--sombra-tarjeta);
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--texto-gris);
+            text-transform: uppercase;
+        }
+
+        .form-control {
+            padding: 12px 15px;
+            border: 1px solid #E9EDF7;
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--texto-oscuro);
+            background-color: #F8F9FA;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--azul-barra);
+            background-color: white;
+        }
+
+        .btn-primary {
+            background-color: var(--azul-barra);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            height: 43px; /* Alinear con los inputs */
+        }
+
+        .btn-primary:hover {
+            background-color: #0052CC;
+        }
+
+        /* --- TABLA DE RESULTADOS --- */
+        .main-panel { background-color: var(--blanco-puro); border-radius: 16px; flex: 1; padding: 25px; box-shadow: var(--sombra-tarjeta); }
+        .table-container { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 16px 20px; border-bottom: 1px solid #E9EDF7; color: var(--texto-oscuro); font-size: 14px; }
+        th { color: var(--texto-gris); font-weight: 600; font-size: 13px; text-transform: uppercase; }
+        tbody tr:hover { background-color: #F8F9FA; }
+        
+        .badge-accion {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            background-color: #E2E8F0;
+            color: #475569;
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div>
+            <div class="logo-container">
+                <div style="color: var(--rojo-principal); font-size: 36px; font-weight: 800; line-height: 1;">∞</div>
+                <h1>ALPHAIRED</h1>
+            </div>
+            <div class="panel-title">Panel de Admin</div>
+            <nav class="menu">
+                <a href="../Dashboard.html">Resumen</a>
+                <a href="reportes.html" class="activo">Reportes</a>
+                <a href="../Equipos/Equipos.html">Equipos</a>
+                <a href="../Automatizacion/Automatización.html">Automatización</a>
+                <a href="../Ajustes.html">Ajustes</a>
+                <a href="../Técnicos/Técnicos.html">Técnicos</a>
+            </nav>
+        </div>
+        <button class="logout-btn">Cerrar Sesión</button>
+    </aside>
+
+    <main class="main-content">
+        
+        <div class="top-bar">
+            <div style="font-weight: 600;">Módulo de Auditoría y Reportes</div>
+            <div class="user-profile">
+                <div class="user-avatar">A</div>
+                <span style="font-weight: 500; font-size: 14px;">Admin</span>
+            </div>
+        </div>
+        
+        <h2 class="header-title">Generación de Reportes</h2>
+
+        <form id="form-filtros" class="filter-card">
+            <div class="form-group">
+                <label for="tipo_reporte">Tipo de Reporte</label>
+                <select id="tipo_reporte" class="form-control">
+                    <option value="logs">Logs del Sistema (Auditoría)</option>
+                    <option value="configuraciones">Historial de Configuraciones</option>
+                    <option value="respaldos">Historial de Respaldos</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="fecha_inicio">Fecha Inicio</label>
+                <input type="date" id="fecha_inicio" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="fecha_fin">Fecha Fin</label>
+                <input type="date" id="fecha_fin" class="form-control">
+            </div>
+
+            <button type="submit" class="btn-primary">Generar Reporte</button>
+            <button type="button" class="btn-primary" style="background-color: #10B981;" id="btn-exportar">Exportar CSV</button>
+        </form>
+
+        <div class="main-panel">
+            <h3 style="margin-bottom: 20px; font-size: 18px; color: var(--texto-oscuro);" id="titulo-resultados">Resultados: Logs del Sistema</h3>
+            <div class="table-container">
+                <table id="tabla-reportes">
+                    <thead>
+                        <tr id="cabecera-tabla">
+                            </tr>
+                    </thead>
+                    <tbody id="cuerpo-tabla">
+                        <tr><td colspan="5" style="text-align: center; color: var(--texto-gris);">Selecciona los filtros y haz clic en "Generar Reporte"</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/reportes.js"></script>
+</body>
+</html>
