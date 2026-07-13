@@ -4,46 +4,58 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function cargarDatosDashboard() {
     try {
-        // En producción: fetch('api/get_dashboard_data.php')
-        // Aquí uso datos simulados para que veas el resultado visual inmediatamente
-        const data = {
-            kpis: { totalEquipos: 142, totalTecnicos: 8, totalRespaldos: 356, sesionesActivas: 5 },
-            equipos: [
-                { nombre_equipo: "Router Borde 1", tipo_equipo: "Router", direccion_ip: "10.0.0.1", estado: "Activo" },
-                { nombre_equipo: "Switch Core P1", tipo_equipo: "Switch", direccion_ip: "10.0.0.2", estado: "Mantenimiento" },
-                { nombre_equipo: "ONT Cliente 405", tipo_equipo: "ONT", direccion_ip: "192.168.100.5", estado: "Inactivo" },
-                { nombre_equipo: "AP Central", tipo_equipo: "Otro", direccion_ip: "10.0.1.15", estado: "Activo" }
-            ]
-        };
+        // 1. Llamada real a tu API en PHP
+        const response = await fetch('api/get_dashboard_data.php');
+        
+        // 2. Verificamos que la petición fue exitosa
+        if (!response.ok) {
+            throw new Error(`Error en la conexión HTTP: ${response.status}`);
+        }
 
-        // 1. Llenar KPIs
+        // 3. Convertimos la respuesta del servidor a un objeto JSON
+        const data = await response.json();
+
+        // Si el backend devuelve un error controlado, lo capturamos
+        if (data.error) {
+            throw new Error(data.error);
+        }
+
+        // 4. Llenar KPIs
+        // Nota: Asegúrate de que los IDs coincidan exactamente con tu HTML
         document.getElementById('kpi-equipos').textContent = data.kpis.totalEquipos;
         document.getElementById('kpi-tecnicos').textContent = data.kpis.totalTecnicos;
         document.getElementById('kpi-respaldos').textContent = data.kpis.totalRespaldos;
         document.getElementById('kpi-sesiones').textContent = data.kpis.sesionesActivas;
 
-        // 2. Llenar Tabla
+        // 5. Llenar Tabla de Equipos
         const tbody = document.getElementById('tabla-equipos');
         tbody.innerHTML = ''; 
 
-        data.equipos.forEach(equipo => {
-            let claseEstado = '';
-            if (equipo.estado === 'Activo') claseEstado = 'estado-activo';
-            else if (equipo.estado === 'Inactivo') claseEstado = 'estado-inactivo';
-            else claseEstado = 'estado-mantenimiento';
+        // Verificamos si hay equipos antes de iterar
+        if (data.equipos && data.equipos.length > 0) {
+            data.equipos.forEach(equipo => {
+                let claseEstado = '';
+                if (equipo.estado === 'Activo') claseEstado = 'estado-activo';
+                else if (equipo.estado === 'Inactivo') claseEstado = 'estado-inactivo';
+                else claseEstado = 'estado-mantenimiento';
 
-            const fila = `
-                <tr>
-                    <td style="font-weight: 600;">${equipo.nombre_equipo}</td>
-                    <td>${equipo.tipo_equipo}</td>
-                    <td style="font-family: monospace; color: #64748b;">${equipo.direccion_ip}</td>
-                    <td><span class="estado-badge ${claseEstado}">${equipo.estado}</span></td>
-                </tr>
-            `;
-            tbody.insertAdjacentHTML('beforeend', fila);
-        });
+                const fila = `
+                    <tr>
+                        <td style="font-weight: 600;">${equipo.nombre_equipo}</td>
+                        <td>${equipo.tipo_equipo}</td>
+                        <td style="font-family: monospace; color: #64748b;">${equipo.direccion_ip}</td>
+                        <td><span class="estado-badge ${claseEstado}">${equipo.estado}</span></td>
+                    </tr>
+                `;
+                tbody.insertAdjacentHTML('beforeend', fila);
+            });
+        } else {
+            // Mensaje en caso de que la tabla esté vacía
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #64748b;">No hay equipos registrados recientes.</td></tr>`;
+        }
 
     } catch (error) {
-        console.error("Error al cargar los datos:", error);
+        console.error("Error al cargar los datos del dashboard:", error);
+        // Opcional: Podrías inyectar un mensaje de error en el HTML aquí si falla la BD
     }
 }
