@@ -1,76 +1,156 @@
+// Js/tecnicos.js
+const API = "../../Api/";
+
 document.addEventListener("DOMContentLoaded", () => {
-    cargarTecnicos();
+    cargarEquiposParaAsignar();
+    cargarListaTecnicos();
+
+    const formAsignar = document.getElementById('form-asignar');
+    if (formAsignar) {
+        formAsignar.addEventListener('submit', enviarAsignacion);
+    }
 });
 
-// --- Carga principal de la tabla ---
-function cargarTecnicos() {
-    // Simulación de datos cruzados de PHP (SELECT * FROM USUARIOS WHERE rol='Técnico' JOIN SESIONES)
-    const tecnicos = [
-        { id_usuario: 2, nombre: "Roberto Gómez", usuario: "rgomez", online: true, ultima_sesion: "Hoy, 09:15 AM" },
-        { id_usuario: 3, nombre: "Ana Silva", usuario: "asilva", online: false, ultima_sesion: "Ayer, 06:30 PM" },
-        { id_usuario: 4, nombre: "Luis Pérez", usuario: "lperez", online: true, ultima_sesion: "Hoy, 11:05 AM" }
-    ];
+//============================================
+// CARGAR EQUIPOS (Reutilizamos la API existente)
+//============================================
+async function cargarEquiposParaAsignar() {
+    try {
+        const response = await fetch(API + 'get_equipos.php');
+        const data = await response.json();
 
-    const tbody = document.getElementById('tabla-tecnicos');
-    tbody.innerHTML = '';
+        const tbody = document.getElementById('tabla-asignaciones');
+        if(!tbody) return;
+        tbody.innerHTML = '';
 
-    tecnicos.forEach(tec => {
-        const statusHtml = tec.online 
-            ? `<span class="status-indicator"><div class="dot online"></div> En Turno</span>`
-            : `<span class="status-indicator"><div class="dot offline"></div> Desconectado</span>`;
+        if (data.error) throw new Error(data.error);
 
-        const fila = `
-            <tr>
-                <td style="font-weight: 600;">${tec.nombre}</td>
-                <td style="color: var(--texto-gris); font-family: monospace;">@${tec.usuario}</td>
-                <td>${statusHtml}</td>
-                <td style="font-size: 13px;">${tec.ultima_sesion}</td>
-                <td>
-                    <button class="btn-ver" onclick="verHistorial(${tec.id_usuario}, '${tec.nombre}')">Ver Historial</button>
-                </td>
-            </tr>
-        `;
-        tbody.insertAdjacentHTML('beforeend', fila);
-    });
-}
+        if (data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #64748b;">No hay equipos registrados.</td></tr>`;
+            return;
+        }
 
-// --- Lógica del Modal y Línea de Tiempo ---
-function verHistorial(id_usuario, nombre) {
-    document.getElementById('nombre-tecnico-modal').textContent = nombre;
-    
-    // Aquí harías el fetch a tu API: fetch(`api/get_logs_tecnico.php?id=${id_usuario}`)
-    // Simularemos la respuesta de la base de datos (Tabla LOGS y CONFIGURACIONES)
-    
-    const logsSimulados = [
-        { fecha: "Hoy, 11:30 AM", accion: "Ejecutó comando en", objetivo: "Switch Core P1" },
-        { fecha: "Hoy, 10:15 AM", accion: "Cambió estado a Mantenimiento de", objetivo: "Router Borde 1" },
-        { fecha: "Ayer, 05:45 PM", accion: "Inició respaldo manual de", objetivo: "ONT Cliente 405" },
-        { fecha: "Ayer, 09:00 AM", accion: "Inicio de sesión en el sistema", objetivo: "IP 192.168.1.55" }
-    ];
+        const iconSend = `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>`;
 
-    const timelineContainer = document.getElementById('timeline-actividad');
-    timelineContainer.innerHTML = ''; // Limpiar anterior
+        data.forEach(equipo => {
+            let claseEstado = '';
+            if (equipo.estado === 'Activo') claseEstado = 'estado-activo';
+            else if (equipo.estado === 'Inactivo') claseEstado = 'estado-inactivo';
+            else claseEstado = 'estado-mantenimiento';
 
-    if (logsSimulados.length === 0) {
-        timelineContainer.innerHTML = '<p style="color: #94A3B8; font-size: 13px; text-align: center;">No hay actividad reciente.</p>';
-    } else {
-        logsSimulados.forEach(log => {
-            const item = `
-                <div class="timeline-item">
-                    <div class="timeline-date">${log.fecha}</div>
-                    <div class="timeline-action">
-                        ${log.accion} <span>${log.objetivo}</span>
-                    </div>
-                </div>
+            // Convertimos los datos del equipo a JSON para pasarlos fácilmente a la función
+            const equipoData = JSON.stringify({
+                id: equipo.id_equipo,
+                nombre: equipo.nombre_equipo,
+                ip: equipo.direccion_ip,
+                ubicacion: equipo.ubicacion || 'No definida'
+            }).replace(/'/g, "&apos;").replace(/"/g, "&quot;");
+
+            const fila = `
+                <tr>
+                    <td style="font-weight: 600; color: var(--texto-oscuro);">${equipo.nombre_equipo}</td>
+                    <td style="color: var(--texto-gris);">${equipo.ubicacion || 'No definida'}</td>
+                    <td style="font-family: monospace; color: var(--azul-barra);">${equipo.direccion_ip}</td>
+                    <td><span class="estado-badge ${claseEstado}">${equipo.estado}</span></td>
+                    <td>
+                        <button class="btn-asignar" onclick="abrirModalAsignar('${equipoData}')">
+                            ${iconSend} Asignar
+                        </button>
+                    </td>
+                </tr>
             `;
-            timelineContainer.insertAdjacentHTML('beforeend', item);
+            tbody.insertAdjacentHTML('beforeend', fila);
         });
-    }
 
-    // Mostrar el modal
-    document.getElementById('modal-historial').classList.add('active');
+    } catch (error) {
+        console.error("Error al cargar equipos:", error);
+    }
 }
 
-function cerrarModal() {
-    document.getElementById('modal-historial').classList.remove('active');
+//============================================
+// CARGAR LISTA DE TÉCNICOS PARA EL SELECT
+//============================================
+async function cargarListaTecnicos() {
+    try {
+        const response = await fetch(API + 'get_tecnicos.php');
+        const data = await response.json();
+
+        const select = document.getElementById('select_tecnico');
+        if(!select) return;
+        select.innerHTML = '<option value="" disabled selected>Seleccione un técnico...</option>';
+
+        if (data.length > 0) {
+            data.forEach(tecnico => {
+                select.innerHTML += `<option value="${tecnico.id_usuario}">${tecnico.nombre} (@${tecnico.usuario})</option>`;
+            });
+        } else {
+            select.innerHTML = '<option value="" disabled>No hay técnicos registrados</option>';
+        }
+
+    } catch (error) {
+        console.error("Error al cargar técnicos:", error);
+    }
+}
+
+//============================================
+// ENVIAR ASIGNACIÓN AL BACKEND
+//============================================
+async function enviarAsignacion(e) {
+    e.preventDefault();
+
+    const idEquipo = document.getElementById('id_equipo_asignar').value;
+    const nombreEquipo = document.getElementById('resumen_nombre').textContent;
+    const idTecnico = document.getElementById('select_tecnico').value;
+    const instrucciones = document.getElementById('instrucciones').value;
+
+    try {
+        const response = await fetch(API + 'asignar_tarea.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                id_equipo: idEquipo,
+                nombre_equipo: nombreEquipo,
+                id_tecnico: idTecnico, 
+                instrucciones: instrucciones 
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.status === 'success') {
+            alert("✅ ¡Tarea asignada y notificada al técnico exitosamente!");
+            cerrarModalAsignar();
+        } else {
+            alert("❌ Error: " + data.message);
+        }
+
+    } catch (error) {
+        console.error("Error al asignar tarea:", error);
+        alert("Hubo un problema de conexión con el servidor.");
+    }
+}
+
+//============================================
+// CONTROL DEL MODAL
+//============================================
+function abrirModalAsignar(equipoDataStr) {
+    const equipo = JSON.parse(equipoDataStr);
+    
+    // Llenar el resumen visual
+    document.getElementById('resumen_nombre').textContent = equipo.nombre;
+    document.getElementById('resumen_ip').textContent = equipo.ip;
+    document.getElementById('resumen_ubicacion').textContent = equipo.ubicacion;
+    
+    // Guardar el ID oculto para enviarlo al PHP
+    document.getElementById('id_equipo_asignar').value = equipo.id;
+    
+    // Limpiar campos previos
+    document.getElementById('select_tecnico').value = "";
+    document.getElementById('instrucciones').value = "";
+
+    document.getElementById('modal-asignar').classList.add('active');
+}
+
+function cerrarModalAsignar() {
+    document.getElementById('modal-asignar').classList.remove('active');
 }
