@@ -3,7 +3,7 @@
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *'); // Permite peticiones locales
 
-require_once '../Backend/Conexión.php';
+require_once '../Backend/conexion.php';
 
 try {
     $respuesta = [];

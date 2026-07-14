@@ -1,23 +1,37 @@
 <?php
-// api/get_equipos.php
-header('Content-Type: application/json');
+
+header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
 
-require_once '../Backend/Conexión.php';
+require_once '../Backend/conexion.php';
 
 try {
-    // Obtenemos todos los equipos ordenados del más nuevo al más viejo
-    $sql = "SELECT id_equipo, nombre_equipo, tipo_equipo, direccion_ip, mac_address, ubicacion, estado 
-            FROM equipos 
+
+    $sql = "SELECT
+                id_equipo,
+                nombre_equipo,
+                tipo_equipo,
+                direccion_ip,
+                mac_address,
+                ubicacion,
+                estado
+            FROM equipos
             ORDER BY id_equipo DESC";
-            
-    $stmt = $pdo->query($sql);
-    $equipos = $stmt->fetchAll();
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
+
+    $equipos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     echo json_encode($equipos);
 
-} catch (Exception $e) {
+} catch (PDOException $e) {
+
     http_response_code(500);
-    echo json_encode(['error' => $e->getMessage()]);
+
+    echo json_encode([
+        "status" => "error",
+        "message" => $e->getMessage()
+    ]);
+
 }
-?>
