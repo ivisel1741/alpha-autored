@@ -1,221 +1,532 @@
-/* Estilos Globales */
-body {
+* {
     margin: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    color: #333;
-    line-height: 1.6;
-    background-color: #f0f2f5;
-    text-align: center;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-/* Sección Héroe */
+:root {
+    --azul: #2d8cff;
+    --azul-oscuro: #1559b7;
+    --rojo: #e3262a;
+    --fondo: #050c16;
+    --fondo-panel: #0d1a2b;
+    --blanco: #ffffff;
+    --gris: #a9bdd5;
+}
+
+body {
+    min-height: 100vh;
+    overflow: hidden;
+    position: relative;
+
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+
+    color: var(--blanco);
+
+    background:
+        radial-gradient(
+            circle at 20% 25%,
+            rgba(45, 140, 255, 0.18),
+            transparent 32%
+        ),
+        radial-gradient(
+            circle at 80% 75%,
+            rgba(227, 38, 42, 0.12),
+            transparent 30%
+        ),
+        linear-gradient(
+            135deg,
+            #050c16,
+            #0a1728,
+            #050c16
+        );
+}
+
+/* Fondo cuadriculado */
+
+.fondo-grid {
+    position: fixed;
+    inset: 0;
+
+    background:
+        linear-gradient(
+            rgba(45, 140, 255, 0.06) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(45, 140, 255, 0.06) 1px,
+            transparent 1px
+        );
+
+    background-size: 45px 45px;
+
+    animation: moverGrid 15s linear infinite;
+
+    pointer-events: none;
+}
+
+@keyframes moverGrid {
+    from {
+        transform: translateY(0);
+    }
+
+    to {
+        transform: translateY(45px);
+    }
+}
+
+/* Luces del fondo */
+
+.luz {
+    position: fixed;
+
+    width: 350px;
+    height: 350px;
+
+    border-radius: 50%;
+
+    filter: blur(100px);
+
+    opacity: 0.2;
+
+    pointer-events: none;
+}
+
+.luz-azul {
+    top: -120px;
+    left: -100px;
+
+    background: var(--azul);
+}
+
+.luz-roja {
+    right: -100px;
+    bottom: -130px;
+
+    background: var(--rojo);
+}
+
+/* Encabezado */
+
+.encabezado {
+    position: relative;
+    z-index: 10;
+
+    width: min(1200px, 92%);
+    height: 85px;
+
+    margin: auto;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 3px;
+
+    color: var(--azul);
+}
+
+.logo span {
+    color: var(--rojo);
+}
+
+.estado {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 10px 16px;
+
+    border: 1px solid rgba(45, 140, 255, 0.25);
+    border-radius: 30px;
+
+    background: rgba(13, 26, 43, 0.65);
+
+    color: var(--gris);
+
+    font-size: 13px;
+
+    backdrop-filter: blur(10px);
+}
+
+.punto {
+    width: 9px;
+    height: 9px;
+
+    border-radius: 50%;
+
+    background: #29d67d;
+
+    box-shadow: 0 0 12px #29d67d;
+
+    animation: pulsoEstado 1.5s infinite;
+}
+
+@keyframes pulsoEstado {
+    50% {
+        opacity: 0.35;
+        transform: scale(0.75);
+    }
+}
+
+/* Presentación */
+
 .hero-section {
-    width: 100%;
-    height: 100vh;
-    background: url('https://via.placeholder.com/1920x1080/007bff/ffffff?text=Fondo+de+Automatizacion') no-repeat center center/cover;
+    position: relative;
+    z-index: 5;
+
+    min-height: calc(100vh - 85px);
+
     display: flex;
     justify-content: center;
     align-items: center;
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-}
 
-.hero-section::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    z-index: 1;
+    padding: 30px;
 }
 
 .hero-content {
-    position: relative;
-    z-index: 2;
-    color: #fff;
-    max-width: 800px;
-    padding: 20px;
+    width: min(920px, 100%);
+
+    text-align: center;
+
+    animation: aparecer 1s ease;
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.etiqueta {
+    margin-bottom: 20px;
+
+    color: #76baff;
+
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
 }
 
 .hero-content h1 {
-    font-size: 3.5em;
-    margin-bottom: 20px;
-    letter-spacing: 1px;
-    font-weight: 700;
+    font-size: clamp(42px, 6vw, 76px);
+
+    line-height: 1.08;
+
+    letter-spacing: -2px;
+
+    margin-bottom: 25px;
 }
 
-.hero-content p {
-    font-size: 1.3em;
-    margin-bottom: 40px;
-    line-height: 1.5;
-    opacity: 0.9;
+.hero-content h1 span {
+    display: block;
+
+    background: linear-gradient(
+        90deg,
+        #77bbff,
+        var(--azul),
+        #dcefff
+    );
+
+    background-clip: text;
+    -webkit-background-clip: text;
+
+    color: transparent;
 }
 
-/* Botón CTA */
-.cta-button {
-    display: inline-block;
-    background-color: #28a745;
-    color: #fff;
-    padding: 15px 30px;
-    border-radius: 50px;
-    text-decoration: none;
-    font-size: 1.1em;
-    font-weight: 600;
-    transition: background-color 0.3s ease, transform 0.2s ease;
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+.descripcion {
+    max-width: 760px;
+
+    margin: auto;
+
+    color: var(--gris);
+
+    font-size: 18px;
+    line-height: 1.8;
 }
 
-.cta-button:hover {
-    background-color: #218838;
-    transform: translateY(-3px);
-}
+/* WiFi */
 
-/* WiFi Interactivo con pulsaciones de colores */
 .wifi-container {
-    margin: 30px 0;
-    position: relative;
+    margin: 35px 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 14px;
 }
 
 .wifi-symbol {
     position: relative;
-    width: 120px;
-    height: 120px;
-    margin: 0 auto 20px;
+
+    width: 110px;
+    height: 110px;
+
     transform: rotate(-45deg);
+
+    cursor: pointer;
+
+    transition: transform 0.3s ease;
+}
+
+.wifi-symbol:hover {
+    transform: rotate(-45deg) scale(1.12);
 }
 
 .wifi-circle {
-    box-sizing: border-box;
     position: absolute;
-    bottom: 0;
+
     left: 0;
+    bottom: 0;
+
+    box-sizing: border-box;
+
     border-style: solid;
-    border-width: 1em 1em 0 0;
+    border-width: 12px 12px 0 0;
+    border-color: var(--azul);
+
     border-radius: 0 100% 0 0;
+
     opacity: 0;
-    animation: wifipulse 3s infinite;
+
+    filter: drop-shadow(
+        0 0 8px rgba(45, 140, 255, 0.8)
+    );
+
+    animation: wifiPulse 2.5s infinite;
 }
 
-/* Ajuste de tamaños para mejorar alineación */
 .wifi-circle.first {
-    width: 120px;
-    height: 120px;
-    animation-delay: 0.8s;
+    width: 110px;
+    height: 110px;
+
+    animation-delay: 0.6s;
 }
 
 .wifi-circle.second {
-    width: 80px;
-    height: 80px;
-    animation-delay: 0.4s;
+    width: 78px;
+    height: 78px;
+
+    animation-delay: 0.3s;
 }
 
 .wifi-circle.third {
-    width: 55px;
-    height: 55px;
+    width: 48px;
+    height: 48px;
+
     animation-delay: 0s;
 }
 
 .wifi-circle.fourth {
-    width: 20px;
-    height: 20px;
+    width: 17px;
+    height: 17px;
+
+    left: 3px;
+    bottom: 3px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: var(--rojo);
+
+    box-shadow:
+        0 0 10px var(--rojo),
+        0 0 25px rgba(227, 38, 42, 0.7);
+
     opacity: 1;
-    background-color: #FFFFCC;
-    animation: none;
-    bottom: 5px;
-    left: 5px;
+
+    animation: puntoWifi 1.5s infinite;
 }
 
-/* Animación con cambio de color y opacidad */
-@keyframes wifipulse {
-    0% {
-        opacity: 0.4;
-        border-color: #FF6B6B;
-    }
-    25% {
-        opacity: 1;
-        border-color: #FFD93D;
-    }
-    50% {
-        opacity: 0.6;
-        border-color: #6BCB77;
-    }
-    75% {
-        opacity: 0.3;
-        border-color: #4D96FF;
-    }
+@keyframes wifiPulse {
+    0%,
     100% {
-        opacity: 0.1;
-        border-color: #FF6B6B;
+        opacity: 0.15;
+        border-color: rgba(45, 140, 255, 0.35);
+    }
+
+    50% {
+        opacity: 1;
+        border-color: #9bd2ff;
     }
 }
 
-/* Responsividad */
-@media (max-width: 768px) {
-    .hero-content h1 {
-        font-size: 2.5em;
-    }
-
-    .hero-content p {
-        font-size: 1em;
-    }
-
-    .cta-button {
-        padding: 12px 25px;
-        font-size: 1em;
+@keyframes puntoWifi {
+    50% {
+        transform: scale(1.3);
     }
 }
 
-@media (max-width: 480px) {
-    .hero-content h1 {
-        font-size: 2em;
-    }
+#mensaje-wifi {
+    color: #8cc8ff;
+
+    font-size: 14px;
+
+    transition: color 0.3s ease;
 }
-/* prueba del fondo*/
-*{
-    margin:0;
-    padding: 0;
-    box-sizing: border-box;
+
+/* Botón */
+
+.cta-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    padding: 16px 30px;
+
+    border-radius: 12px;
+
+    background: linear-gradient(
+        90deg,
+        var(--rojo),
+        var(--azul-oscuro)
+    );
+
+    color: var(--blanco);
+
+    font-size: 16px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    box-shadow:
+        0 12px 30px rgba(227, 38, 42, 0.2);
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
 }
-body{
-    height: 100vh;
-    background: #001219;
-    overflow: hidden;
+
+.cta-button:hover {
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 18px 38px rgba(45, 140, 255, 0.3);
 }
-.circle{
+
+.cta-button span {
+    font-size: 22px;
+
+    transition: transform 0.3s ease;
+}
+
+.cta-button:hover span {
+    transform: translateX(5px);
+}
+
+/* Partículas */
+
+.particulas {
+    position: fixed;
+    inset: 0;
+
+    z-index: 1;
+
+    pointer-events: none;
+}
+
+.particula {
     position: absolute;
-    bottom: 0;
-    width: 20px;
-    aspect-ratio: 1/1;
-    background: #8000ff;
-    box-shadow: 0 10px #8000ff, 0 0 20px #8000ff,
-                 0 0   #8000ff, 0 0 50px #8000ff;
-                 border-radius: 50%;
-    animation: animate 5s linear infinite;
+
+    bottom: -20px;
+
+    width: 5px;
+    height: 5px;
+
+    border-radius: 50%;
+
+    background: var(--azul);
+
+    box-shadow:
+        0 0 10px var(--azul),
+        0 0 20px var(--azul);
+
+    animation: subirParticula linear forwards;
 }
-@keyframes animate{
-    0%{
-        transform: translateY(0);
+
+.particula.roja {
+    background: var(--rojo);
+
+    box-shadow:
+        0 0 10px var(--rojo),
+        0 0 20px var(--rojo);
+}
+
+@keyframes subirParticula {
+    from {
+        transform: translateY(0) scale(0.6);
         opacity: 0;
     }
-    50%{
+
+    20% {
         opacity: 1;
     }
-    100%{
-        transform: translateY(-100vh);
-        opacity: 1;
+
+    to {
+        transform: translateY(-110vh) scale(1.4);
+        opacity: 0;
     }
 }
-.circle ::before{
-    content: "";
-    position: absolute;
-    bottom: 100%;
-    left: 25%;
-    width: 50%;
-    height: 100vh;
-    opacity: 0.5s;
-    background: linear-gradient(#8000ff,transparent) ;
 
+/* Responsive */
+
+@media (max-width: 700px) {
+    body {
+        overflow-y: auto;
+    }
+
+    .encabezado {
+        height: 70px;
+    }
+
+    .estado {
+        display: none;
+    }
+
+    .hero-section {
+        min-height: calc(100vh - 70px);
+        padding: 25px 18px 60px;
+    }
+
+    .hero-content h1 {
+        letter-spacing: -1px;
+    }
+
+    .descripcion {
+        font-size: 15px;
+    }
+
+    .wifi-symbol {
+        width: 90px;
+        height: 90px;
+    }
+
+    .wifi-circle.first {
+        width: 90px;
+        height: 90px;
+    }
+
+    .wifi-circle.second {
+        width: 64px;
+        height: 64px;
+    }
+
+    .wifi-circle.third {
+        width: 40px;
+        height: 40px;
+    }
 }
