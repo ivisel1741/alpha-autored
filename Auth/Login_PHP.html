@@ -94,9 +94,9 @@
 
                     // Redirigir según el rol
                     if (data.rol === 'Administrador') {
-                        window.location.href = 'Admin.html';
+                        window.location.href = '../Admin/Admin_PHP.html';
                     } else {
-                        window.location.href = 'Usuario.html';
+                        window.location.href = '../Tecnico/Usuario_PHP.html';
                     }
                 } else {
                     showError(data.message || 'Usuario o contraseña incorrectos');
