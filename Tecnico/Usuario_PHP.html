@@ -2,860 +2,420 @@
 <html lang="es">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Alpha Red | Panel Técnico</title>
-
+    <title>Panel Técnico - Sistema de Automatización</title>
     <link rel="stylesheet" href="../Estilos.Css/usuario.css">
-
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
-
 </head>
 
 <body>
-
-<div class="dashboard">
-
-    <!--=========================
-            SIDEBAR
-    ==========================-->
-
-    <aside class="sidebar">
-
-        <div class="logo">
-
-            <i class="fa-solid fa-network-wired"></i>
-
-            <h2>ALPHA<span>RED</span></h2>
-
-        </div>
-
-        <div class="usuario">
-
-            <div class="avatar">
-
-                <i class="fa-solid fa-user"></i>
-
-            </div>
-
-            <h3>Técnico</h3>
-
-            <span id="usuario-actual">
-
-                Bienvenido
-
-            </span>
-
-        </div>
-
-        <ul class="menu">
-
-            <li class="active"
-                onclick="mostrarModulo('inicio',this)">
-
-                <i class="fa-solid fa-house"></i>
-
-                <span>Inicio</span>
-
-            </li>
-
-            <li
-                onclick="mostrarModulo('reportes',this)">
-
-                <i class="fa-solid fa-file-circle-plus"></i>
-
-                <span>Reportes</span>
-
-            </li>
-
-            <li
-                onclick="mostrarModulo('automatizacion',this)">
-
-                <i class="fa-solid fa-terminal"></i>
-
-                <span>Automatización</span>
-
-            </li>
-
-            <li
-                onclick="mostrarModulo('ubicacion',this)">
-
-                <i class="fa-solid fa-location-dot"></i>
-
-                <span>Ubicación</span>
-
-            </li>
-
-            <li
-                onclick="mostrarModulo('equipos',this)">
-
-                <i class="fa-solid fa-server"></i>
-
-                <span>Equipos</span>
-
-            </li>
-
-            <li onclick="logout()">
-
-                <i class="fa-solid fa-right-from-bracket"></i>
-
-                <span>Salir</span>
-
-            </li>
-
-        </ul>
-
-    </aside>
-
-    <!--=========================
-          CONTENIDO
-    ==========================-->
-
-    <main class="contenido">
-
-        <header class="topbar">
-
-            <div>
-
-                <h1>
-
-                    Panel del Técnico
-
-                </h1>
-
-                <p>
-
-                    Alpha Red Network Automation
-
-                </p>
-
-            </div>
-
-            <div class="estado">
-
-                <span class="online">
-
-                    ● En línea
-
-                </span>
-
-            </div>
-
+    <div class="container">
+        <header style="text-align: center; margin-bottom: 30px;">
+            <h1>🔧 Panel del Técnico</h1>
+            <p style="opacity: 0.8;">Bienvenido, <span id="nombre-usuario">Cargando...</span></p>
+            <a href="#" onclick="logout()" style="color: #00ffff; text-decoration: none; font-size: 0.9rem;">Cerrar
+                Sesión</a>
         </header>
 
-        <!--=========================
-              DASHBOARD
-        ==========================-->
+        <!-- Sección de Crear Reportes -->
+        <section>
+            <h2>📋 Crear Reporte de Incidente</h2>
+            <form id="reporte-form" onsubmit="crearReporte(event)">
+                <label for="tipo-reporte">Tipo de Incidente:</label>
+                <select id="tipo-reporte" name="tipo-reporte" required>
+                    <option value="">Selecciona un tipo...</option>
+                    <option value="danos_fisicos">🔨 Daños Físicos</option>
+                    <option value="quema_equipo">🔥 Quema de Equipo</option>
+                    <option value="corte_fibra">✂️ Corte de Fibra</option>
+                    <option value="otro">📝 Otro</option>
+                </select>
 
-        <section
-            id="inicio"
-            class="modulo activo">
+                <label for="descripcion">Descripción del Incidente:</label>
+                <textarea id="descripcion" name="descripcion" rows="4"
+                    placeholder="Describe detalladamente lo ocurrido..." required></textarea>
 
-            <div class="cards">
+                <label for="ubicacion-reporte">Ubicación del Incidente:</label>
+                <input type="text" id="ubicacion-reporte" name="ubicacion-reporte"
+                    placeholder="Dirección o referencia de la ubicación" required>
 
-                <div class="card">
+                <label for="equipo-relacionado">Equipo Afectado:</label>
+                <select id="equipo-relacionado" name="equipo-relacionado">
+                    <option value="">Seleccionar equipo...</option>
+                </select>
 
-                    <i class="fa-solid fa-file-circle-check"></i>
+                <button type="submit">📤 Enviar Reporte</button>
+            </form>
+        </section>
 
-                    <h2 id="total-reportes">
+        <!-- Sección de Scripts de Automatización -->
+        <section>
+            <h2>⚙️ Scripts de Automatización</h2>
+            <div class="scripts-container">
+                <p style="margin-bottom: 20px;">Busca y descarga scripts para automatizar tareas de configuración:</p>
 
-                        0
-
-                    </h2>
-
-                    <p>
-
-                        Reportes
-
-                    </p>
-
+                <div class="search-box" style="margin-bottom: 20px;">
+                    <input type="text" id="search-scripts" placeholder="🔍 Buscar scripts...">
                 </div>
 
-                <div class="card">
-
-                    <i class="fa-solid fa-terminal"></i>
-
-                    <h2 id="total-scripts">
-
-                        0
-
-                    </h2>
-
-                    <p>
-
-                        Scripts
-
-                    </p>
-
+                <div class="scripts-list" id="scripts-list">
+                    <div class="script-item">
+                        <span>📄 Configuración Automática de Router</span>
+                        <button onclick="executePythonScript('router_config')">⚡ Ejecutar</button>
+                    </div>
+                    <div class="script-item">
+                        <span>📄 Diagnóstico de Red</span>
+                        <button onclick="executePythonScript('network_diag')">⚡ Ejecutar</button>
+                    </div>
+                    <div class="script-item">
+                        <span>📄 Reinicio de Servicios</span>
+                        <button onclick="executePythonScript('restart_services')">⚡ Ejecutar</button>
+                    </div>
+                    <div class="script-item">
+                        <span>📄 Backup de Configuración</span>
+                        <button onclick="executePythonScript('backup_config')">⚡ Ejecutar</button>
+                    </div>
+                    <div class="script-item">
+                        <span>📄 Verificación de Enlaces</span>
+                        <button onclick="executePythonScript('check_links')">⚡ Ejecutar</button>
+                    </div>
+                    <div class="script-item">
+                        <span>📄 Optimización de Rutas</span>
+                        <button onclick="executePythonScript('optimize_routes')">⚡ Ejecutar</button>
+                    </div>
                 </div>
-
-                <div class="card">
-
-                    <i class="fa-solid fa-server"></i>
-
-                    <h2 id="total-equipos">
-
-                        0
-
-                    </h2>
-
-                    <p>
-
-                        Equipos
-
-                    </p>
-
-                </div>
-
-                <div class="card">
-
-                    <i class="fa-solid fa-location-dot"></i>
-
-                    <h2 id="total-ubicaciones">
-
-                        0
-
-                    </h2>
-
-                    <p>
-
-                        Ubicaciones
-
-                    </p>
-
-                </div>
-
             </div>
+        </section>
 
-            <div class="bienvenida">
+        <!-- Sección de Registro de Ubicación -->
+        <section>
+            <h2>📍 Registrar Ubicación Actual</h2>
+            <form id="ubicacion-form" onsubmit="registrarUbicacion(event)">
+                <label for="direccion">Dirección Exacta:</label>
+                <input type="text" id="direccion" name="direccion" placeholder="Calle, número, colonia..." required>
 
-                <h2>
+                <label for="poblado">Poblado/Colonia:</label>
+                <input type="text" id="poblado" name="poblado" placeholder="Nombre del poblado o colonia" required>
 
-                    Bienvenido al módulo Técnico
+                <label for="coordenadas">Coordenadas (opcional):</label>
+                <input type="text" id="coordenadas" name="coordenadas" placeholder="Lat, Lng">
 
-                </h2>
+                <button type="submit">📍 Registrar Ubicación</button>
+                <button type="button" onclick="getCurrentLocation()" style="background: #007bff;">🗺️ Obtener Ubicación
+                    GPS</button>
+            </form>
 
-                <p>
-
-                    Desde este panel podrás generar reportes,
-                    ejecutar automatizaciones,
-                    consultar ubicaciones
-                    y visualizar tus equipos asignados.
-
+            <div style="margin-top: 20px; padding: 15px; background: rgba(0,255,255,0.1); border-radius: 8px;">
+                <p style="font-size: 0.9rem; opacity: 0.8;">
+                    💡 <strong>Tip:</strong> Mantén tu ubicación actualizada para que el supervisor pueda asignarte
+                    tareas cercanas.
                 </p>
-
             </div>
-
         </section>
 
-        <!--=========================
-            REPORTES
-        ==========================-->
-
-        <section
-            id="reportes"
-            class="modulo">
-
-            <div class="panel">
-
-                <h2>
-
-                    Reporte de Incidentes
-
-                </h2>
-
-                <form id="incident-form">
-
-                    <label>
-
-                        Equipo
-
-                    </label>
-
-                    <select
-                        id="equipment"
-                        required>
-
-                        <option value="">
-
-                            Seleccione...
-
-                        </option>
-
-                    </select>
-
-                    <label>
-
-                        Tipo de Incidente
-
-                    </label>
-
-                    <input
-                        type="text"
-                        id="incident-type"
-                        required>
-
-                    <label>
-
-                        Descripción
-
-                    </label>
-
-                    <textarea
-                        id="description"
-                        rows="5"
-                        required></textarea>
-
-                    <button
-                        type="submit">
-
-                        <i class="fa-solid fa-paper-plane"></i>
-
-                        Enviar Reporte
-
-                    </button>
-
-                </form>
-
+        <!-- Sección de Equipos Asignados -->
+        <section>
+            <h2>🔧 Equipos Asignados</h2>
+            <div id="equipment-list">
+                <p style="text-align: center; opacity: 0.6;">Cargando equipos asignados...</p>
             </div>
-
         </section>
-        <!--=========================
-            AUTOMATIZACIÓN
-        ==========================-->
 
-        <section
-            id="automatizacion"
-            class="modulo">
-
-            <div class="panel">
-
-                <h2>
-
-                    Automatización de Equipos
-
-                </h2>
-
-                <p class="descripcion">
-
-                    Selecciona un script disponible para ejecutarlo
-                    sobre el equipo asignado.
-
-                </p>
-
-                <input
-                    type="text"
-                    id="search-scripts"
-                    placeholder="Buscar script...">
-
-                <div
-                    id="scripts-list"
-                    class="scripts">
-
-                    <!-- Aquí tu compañero seguirá cargando los scripts -->
-
+        <!-- Resumen de Actividad -->
+        <section style="background: rgba(0,255,255,0.05); border: 1px solid rgba(0,255,255,0.3);">
+            <h2>📊 Mi Actividad</h2>
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; text-align: center;">
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+                    <div class="stat-number" style="font-size: 2rem; font-weight: bold; color: #00ffff;"
+                        id="reportes-hoy">0</div>
+                    <div style="font-size: 0.9rem; opacity: 0.8;">Reportes Hoy</div>
                 </div>
-
-            </div>
-
-        </section>
-
-
-
-        <!--=========================
-                UBICACIÓN
-        ==========================-->
-
-        <section
-            id="ubicacion"
-            class="modulo">
-
-            <div class="panel">
-
-                <h2>
-
-                    Registrar Ubicación
-
-                </h2>
-
-                <form
-                    id="location-form">
-
-                    <label>
-
-                        Equipo
-
-                    </label>
-
-                    <select
-                        id="location-equipment"
-                        required>
-
-                        <option value="">
-
-                            Seleccione...
-
-                        </option>
-
-                    </select>
-
-                    <label>
-
-                        Ubicación
-
-                    </label>
-
-                    <input
-                        type="text"
-                        id="location-name"
-                        placeholder="Ejemplo: Rack Principal"
-                        required>
-
-                    <label>
-
-                        Fecha
-
-                    </label>
-
-                    <input
-                        type="date"
-                        id="location-date"
-                        required>
-
-                    <button
-                        type="submit">
-
-                        <i class="fa-solid fa-location-dot"></i>
-
-                        Guardar Ubicación
-
-                    </button>
-
-                </form>
-
-            </div>
-
-        </section>
-
-
-
-        <!--=========================
-            EQUIPOS ASIGNADOS
-        ==========================-->
-
-        <section
-            id="equipos"
-            class="modulo">
-
-            <div class="panel">
-
-                <h2>
-
-                    Equipos Asignados
-
-                </h2>
-
-                <div class="tabla-responsive">
-
-                    <table>
-
-                        <thead>
-
-                            <tr>
-
-                                <th>Equipo</th>
-
-                                <th>IP</th>
-
-                                <th>Tipo</th>
-
-                                <th>Estado</th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody
-                            id="assigned-equipment">
-
-                            <!-- El backend seguirá llenando esta tabla -->
-
-                        </tbody>
-
-                    </table>
-
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+                    <div class="stat-number" style="font-size: 2rem; font-weight: bold; color: #00ffff;"
+                        id="scripts-ejecutados">0</div>
+                    <div style="font-size: 0.9rem; opacity: 0.8;">Scripts Ejecutados</div>
                 </div>
-
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+                    <div class="stat-number" style="font-size: 2rem; font-weight: bold; color: #00ffff;"
+                        id="equipos-activos">0</div>
+                    <div style="font-size: 0.9rem; opacity: 0.8;">Equipos Activos</div>
+                </div>
             </div>
-
         </section>
-
-
-
-    </main>
-
-</div>
-
-
-
-<!--======================================
-        JAVASCRIPT DEL DASHBOARD
-=======================================-->
-
-<script>
-
-const modulos=document.querySelectorAll(".modulo");
-
-function mostrarModulo(id,elemento){
-
-    modulos.forEach(modulo=>{
-
-        modulo.classList.remove("activo");
-
-        modulo.style.display="none";
-
-    });
-
-    document
-    .getElementById(id)
-    .style
-    .display="block";
-
-    document
-    .getElementById(id)
-    .classList
-    .add("activo");
-
-    document
-    .querySelectorAll(".menu li")
-    .forEach(li=>li.classList.remove("active"));
-
-    if(elemento){
-
-        elemento.classList.add("active");
-
-    }
-
-}
-
-document.addEventListener("DOMContentLoaded",()=>{
-
-    modulos.forEach(modulo=>{
-
-        modulo.style.display="none";
-
-    });
-
-    document.getElementById("inicio").style.display="block";
-
-});
-
-function logout(){
-
-    if(confirm("¿Deseas cerrar sesión?")){
-
-        window.location.href="../index.html";
-
-    }
-
-}
-
-</script>
-<!--====================================================
-        INICIO DEL JAVASCRIPT DEL SISTEMA
-======================================================-->
-
-<script>
-
-/*==============================================
-    NAVEGACIÓN DEL DASHBOARD
-==============================================*/
-
-const modulos = document.querySelectorAll(".modulo");
-
-function mostrarModulo(id, elemento){
-
-    modulos.forEach(modulo=>{
-
-        modulo.style.display="none";
-
-        modulo.classList.remove("activo");
-
-    });
-
-    document.getElementById(id).style.display="block";
-
-    document.getElementById(id).classList.add("activo");
-
-    document.querySelectorAll(".menu li").forEach(li=>{
-
-        li.classList.remove("active");
-
-    });
-
-    if(elemento){
-
-        elemento.classList.add("active");
-
-    }
-
-}
-
-document.addEventListener("DOMContentLoaded",()=>{
-
-    modulos.forEach(modulo=>{
-
-        modulo.style.display="none";
-
-    });
-
-    document.getElementById("inicio").style.display="block";
-
-});
-
-
-/*==============================================
-        CERRAR SESIÓN
-==============================================*/
-
-function logout(){
-
-    if(confirm("¿Deseas cerrar sesión?")){
-
-        location.href="../index.html";
-
-    }
-
-}
-
-
-/*==============================================
-      CONTADORES DEL DASHBOARD
-==============================================*/
-
-function actualizarDashboard(){
-
-    let reportes=document.querySelectorAll("#assigned-equipment tr").length;
-
-    document.getElementById("total-reportes").innerHTML=reportes;
-
-    document.getElementById("total-equipos").innerHTML=reportes;
-
-    document.getElementById("total-scripts").innerHTML=
-
-        document.querySelectorAll(".script-item").length;
-
-    document.getElementById("total-ubicaciones").innerHTML=
-
-        document.querySelectorAll("#location-equipment option").length-1;
-
-}
-
-
-/*==============================================
-        BUSCADOR DE SCRIPTS
-==============================================*/
-
-const buscador=document.getElementById("search-scripts");
-
-if(buscador){
-
-buscador.addEventListener("keyup",function(){
-
-let texto=this.value.toLowerCase();
-
-let scripts=document.querySelectorAll(".script-item");
-
-scripts.forEach(script=>{
-
-let contenido=script.innerText.toLowerCase();
-
-script.style.display=
-
-contenido.includes(texto)
-
-?
-
-"block"
-
-:
-
-"none";
-
-});
-
-});
-
-}
-
-
-/*==============================================
-    MENSAJE FLOTANTE
-==============================================*/
-
-function mostrarMensaje(texto,color="#28a745"){
-
-const mensaje=document.createElement("div");
-
-mensaje.className="flash-message";
-
-mensaje.innerHTML=texto;
-
-mensaje.style.background=color;
-
-document.body.appendChild(mensaje);
-
-setTimeout(()=>{
-
-mensaje.style.animation="slideOut .4s forwards";
-
-setTimeout(()=>{
-
-mensaje.remove();
-
-},400);
-
-},2500);
-
-}
-
-
-/*==============================================
-    FORMULARIO DE REPORTES
-==============================================*/
-
-const reporte=document.getElementById("incident-form");
-
-if(reporte){
-
-reporte.addEventListener("submit",function(e){
-
-e.preventDefault();
-
-mostrarMensaje("Reporte preparado para enviarse.");
-
-});
-
-}
-
-
-/*==============================================
- FORMULARIO UBICACIÓN
-==============================================*/
-
-const ubicacion=document.getElementById("location-form");
-
-if(ubicacion){
-
-ubicacion.addEventListener("submit",function(e){
-
-e.preventDefault();
-
-mostrarMensaje("Ubicación registrada.");
-
-});
-
-}
-
-
-/*==============================================
-      DATOS DEMO
-==============================================*/
-
-document.addEventListener("DOMContentLoaded",()=>{
-
-document.getElementById("usuario-actual").innerHTML="Técnico Alpha";
-
-const lista=document.getElementById("scripts-list");
-
-if(lista){
-
-lista.innerHTML=`
-
-<div class="script-item">
-
-<h4>Configuración VLAN</h4>
-
-<p>Router Cisco</p>
-
-</div>
-
-<div class="script-item">
-
-<h4>Respaldo Automático</h4>
-
-<p>Switch HP</p>
-
-</div>
-
-<div class="script-item">
-
-<h4>Configuración DHCP</h4>
-
-<p>Mikrotik</p>
-
-</div>
-
-`;
-
-}
-
-const equipos=document.getElementById("assigned-equipment");
-
-if(equipos){
-
-equipos.innerHTML=`
-
-<tr>
-
-<td>Router Principal</td>
-
-<td>192.168.1.1</td>
-
-<td>Router</td>
-
-<td>Activo</td>
-
-</tr>
-
-<tr>
-
-<td>Switch Piso 2</td>
-
-<td>192.168.1.2</td>
-
-<td>Switch</td>
-
-<td>Activo</td>
-
-</tr>
-
-<tr>
-
-<td>ONT Cliente</td>
-
-<td>192.168.1.20</td>
-
-<td>ONT</td>
-
-<td>Mantenimiento</td>
-
-</tr>
-
-`;
-
-}
-
-actualizarDashboard();
-
-});
-
-</script>
-
+    </div>
+
+    <!-- Modal de resultados de scripts -->
+    <div id="script-results-modal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000;">
+        <div
+            style="position: relative; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a1a1a; padding: 30px; border-radius: 15px; max-width: 600px; width: 90%; max-height: 70vh; overflow-y: auto;">
+            <h3 style="margin-bottom: 20px;">⚙️ Resultados del Script</h3>
+            <div id="script-output"
+                style="font-family: monospace; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 5px; min-height: 200px; white-space: pre-wrap; color: #00ff00;">
+                Esperando ejecución...
+            </div>
+            <button onclick="hideScriptResults()" style="margin-top: 20px; background: #dc3545;">❌ Cerrar</button>
+        </div>
+    </div>
+
+    <div id="flash-message" class="flash-message"></div>
+
+    <script>
+        // Apunta a la misma carpeta donde está reports.php
+        const API_BASE_URL = './../Codigo.php/'; 
+        let currentUser = null;
+        let stats = {
+            reportesHoy: 0,
+            scriptsEjecutados: 0,
+            equiposActivos: 0
+        };
+
+        // Verificar autenticación y cargar datos
+        window.onload = function () {
+            loadUser();
+            loadEquipment();
+            loadStats();
+        };
+
+        function loadUser() {
+            // Simular carga de usuario (en producción vendría de PHP)
+            currentUser = {
+                nombre: 'Técnico',
+                id: 2
+            };
+            document.getElementById('nombre-usuario').textContent = currentUser.nombre;
+        }
+
+        async function loadEquipment() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/equipment.php`);
+                const data = await response.json();
+
+                if (data.success) {
+                    updateEquipmentSelect(data.equipment);
+                    updateEquipmentList(data.equipment);
+                    updateStats('equiposActivos', data.equipment.filter(eq => eq.estado === 'Activo').length);
+                }
+            } catch (error) {
+                console.error('Error cargando equipos:', error);
+            }
+        }
+
+        function updateEquipmentSelect(equipment) {
+            const select = document.getElementById('equipo-relacionado');
+            select.innerHTML = '<option value="">Seleccionar equipo...</option>';
+
+            equipment.forEach(eq => {
+                const option = document.createElement('option');
+                option.value = eq.id_equipo;
+                option.textContent = `${eq.nombre_equipo} (${eq.direccion_ip})`;
+                select.appendChild(option);
+            });
+        }
+
+        function updateEquipmentList(equipment) {
+            const container = document.getElementById('equipment-list');
+
+            if (equipment.length === 0) {
+                container.innerHTML = '<p style="text-align: center; opacity: 0.6;">No hay equipos registrados</p>';
+                return;
+            }
+
+            container.innerHTML = equipment.map(eq => `
+                <div class="script-item" style="margin-bottom: 10px;">
+                    <div>
+                        <strong>${eq.nombre_equipo}</strong><br>
+                        <small>🌐 ${eq.direccion_ip} | 📍 ${eq.ubicacion || 'Sin ubicación'}</small><br>
+                        <small>Tipo: ${eq.tipo_equipo} | Estado: ${eq.estado}</small>
+                    </div>
+                    <button onclick="showEquipmentDetails(${eq.id_equipo})" style="background: #007bff;">🔍 Ver</button>
+                </div>
+            `).join('');
+        }
+
+        function updateStats(stat, value) {
+            stats[stat] = value;
+            document.getElementById(stat.replace(/([A-Z])/g, '-$1').toLowerCase()).textContent = value;
+        }
+
+        async function crearReporte(event) {
+            event.preventDefault();
+
+            // Obtener el texto del tipo de reporte para usarlo como título
+            const selectTipo = document.getElementById('tipo-reporte');
+            const tituloReporte = selectTipo.options[selectTipo.selectedIndex].text;
+            const idEquipo = document.getElementById('equipo-relacionado').value;
+
+            const reportData = {
+                id_tecnico: currentUser.id, // Usa el ID del usuario logueado
+                id_equipo: idEquipo ? parseInt(idEquipo) : null,
+                titulo: `Incidente: ${tituloReporte}`,
+                tipo_incidente: document.getElementById('tipo-reporte').value,
+                descripcion: document.getElementById('descripcion').value,
+                ubicacion: document.getElementById('ubicacion-reporte').value
+            };
+
+            try {
+                const response = await fetch(`./reports.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(reportData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('reporte-form').reset();
+                    showFlashMessage('✅ Reporte creado exitosamente');
+                    updateStats('reportesHoy', stats.reportesHoy + 1);
+                } else {
+                    showFlashMessage('❌ Error: ' + data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error creando reporte:', error);
+                showFlashMessage('❌ Error de conexión al servidor', 'error');
+            }
+        }
+
+        function registrarUbicacion(event) {
+            event.preventDefault();
+
+            const direccion = document.getElementById('direccion').value;
+            const poblado = document.getElementById('poblado').value;
+            const coordenadas = document.getElementById('coordenadas').value;
+
+            // Simular registro de ubicación
+            showFlashMessage('✅ Ubicación registrada exitosamente');
+
+            // Limpiar formulario
+            document.getElementById('ubicacion-form').reset();
+
+            // Guardar en localStorage para simulación
+            const ubicacionData = {
+                tecnico: currentUser.nombre,
+                direccion: direccion,
+                poblado: poblado,
+                coordenadas: coordenadas,
+                fecha: new Date().toLocaleString('es-ES')
+            };
+
+            let ubicaciones = JSON.parse(localStorage.getItem('ubicaciones') || '[]');
+            ubicaciones.push(ubicacionData);
+            localStorage.setItem('ubicaciones', JSON.stringify(ubicaciones));
+        }
+
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        document.getElementById('coordenadas').value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                        showFlashMessage('✅ Ubicación GPS obtenida');
+                    },
+                    error => {
+                        showFlashMessage('❌ Error obteniendo ubicación GPS', 'error');
+                    }
+                );
+            } else {
+                showFlashMessage('❌ Geolocalización no soportada', 'error');
+            }
+        }
+
+        function executePythonScript(scriptName) {
+            const modal = document.getElementById('script-results-modal');
+            const output = document.getElementById('script-output');
+
+            modal.style.display = 'block';
+            output.textContent = `🔄 Ejecutando script Python: ${scriptName}.py...\n\n`;
+
+            // Simular ejecución del script Python
+            setTimeout(() => {
+                const results = generateScriptResults(scriptName);
+                output.textContent = results;
+                updateStats('scriptsEjecutados', stats.scriptsEjecutados + 1);
+            }, 1500);
+        }
+
+        function generateScriptResults(scriptName) {
+            const timestamp = new Date().toLocaleString('es-ES');
+
+            switch (scriptName) {
+                case 'router_config':
+                    return `✅ Script: router_config.py\n📅 Ejecutado: ${timestamp}\n\n🌐 Configurando Router 192.168.1.1...\n✅ Interfaz WAN configurada\n✅ DHCP activado\n✅ Firewall reglas aplicadas\n✅ Servicios reiniciados\n\n📊 Resumen:\n- Interfaces configuradas: 4\n- Reglas firewall: 12\n- Clientes DHCP: 25\n\n⚡ Comando para ejecución real:\npython router_config.py --ip 192.168.1.1 --user admin`;
+                case 'network_diag':
+                    return `✅ Script: network_diag.py\n📅 Ejecutado: ${timestamp}\n\n🔍 Diagnosticando red...\n✅ Ping a gateway: 2ms\n✅ DNS resolution: OK\n✅ Conexión Internet: Activa\n✅ Velocidad descarga: 85.4 Mbps\n✅ Velocidad subida: 42.1 Mbps\n\n📊 Estado de la red: ÓPTIMO\n⚡ Comando para ejecución real:\npython network_diag.py --range 192.168.1.0/24`;
+                case 'restart_services':
+                    return `✅ Script: restart_services.py\n📅 Ejecutado: ${timestamp}\n\n🔄 Reiniciando servicios de red...\n✅ Servicio DHCP reiniciado\n✅ Servicio DNS reiniciado\n✅ Servicio VPN reiniciado\n✅ Servicio Firewall reiniciado\n\n⏱️ Tiempo total: 45 segundos\n⚡ Comando para ejecución real:\npython restart_services.py --services all`;
+                case 'backup_config':
+                    return `✅ Script: backup_config.py\n📅 Ejecutado: ${timestamp}\n\n💾 Creando backup de configuraciones...\n✅ Router 192.168.1.1: backup_router_20240510.conf\n✅ Switch 192.168.1.10: backup_switch_20240510.conf\n✅ ONT 192.168.1.20: backup_ont_20240510.conf\n\n📁 Backups guardados en: /backups/\n⚡ Comando para ejecución real:\npython backup_config.py --output /backups/`;
+                case 'check_links':
+                    return `✅ Script: check_links.py\n📅 Ejecutado: ${timestamp}\n\n🔗 Verificando enlaces de red...\n✅ Enlace Router-Switch: Activo (1000 Mbps)\n✅ Enlace Switch-ONT: Activo (1000 Mbps)\n✅ Enlace ONT-Internet: Activo (1000 Mbps)\n⚠️ Enlace Switch-AP3: Caído (0 Mbps)\n\n📊 Enlaces activos: 3/4\n⚡ Comando para ejecución real:\npython check_links.py --verbose`;
+                case 'optimize_routes':
+                    return `✅ Script: optimize_routes.py\n📅 Ejecutado: ${timestamp}\n\n🛣️ Optimizando rutas de red...\n✅ Tabla de rutas actualizada\n✅ Rutas redundantes eliminadas\n✅ Métricas optimizadas\n✅ Balanceo de carga activado\n\n📊 Mejora de rendimiento: +15%\n⚡ Comando para ejecución real:\npython optimize_routes.py --apply`;
+                default:
+                    return `✅ Script: ${scriptName}.py\n📅 Ejecutado: ${timestamp}\n\n⚡ Script ejecutado exitosamente\n⚡ Comando para ejecución real:\npython ${scriptName}.py`;
+            }
+        }
+
+        function hideScriptResults() {
+            document.getElementById('script-results-modal').style.display = 'none';
+        }
+
+        function showEquipmentDetails(equipmentId) {
+            showFlashMessage(`🔍 Detalles del equipo #${equipmentId} - Función en desarrollo`);
+        }
+
+        async function logout() {
+            try {
+                await fetch(`${API_BASE_URL}/logout.php`, {
+                    method: 'POST'
+                });
+            } catch (error) {
+                console.error('Error en logout:', error);
+            }
+            window.location.href = 'Login_PHP.html';
+        }
+
+        function showFlashMessage(message, type = 'success') {
+            const flashDiv = document.getElementById('flash-message');
+            flashDiv.textContent = message;
+            flashDiv.style.display = 'block';
+            flashDiv.style.background = type === 'success' ? '#28a745' : '#dc3545';
+
+            setTimeout(() => {
+                flashDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function loadStats() {
+            // Cargar estadísticas desde localStorage o base de datos
+            const savedStats = localStorage.getItem('userStats');
+            if (savedStats) {
+                stats = JSON.parse(savedStats);
+                Object.keys(stats).forEach(stat => {
+                    updateStats(stat, stats[stat]);
+                });
+            }
+        }
+
+        // Búsqueda de scripts
+        document.getElementById('search-scripts').addEventListener('input', function (e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const scriptItems = document.querySelectorAll('.script-item');
+
+            scriptItems.forEach(item => {
+                const scriptName = item.textContent.toLowerCase();
+                if (scriptName.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>

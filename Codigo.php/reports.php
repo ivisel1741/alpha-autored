@@ -1,81 +1,55 @@
 <?php
-require_once 'database.php';
+header("Access-Control-Allow-Origin: *");
+header("Content-Type: application/json; charset=UTF-8");
+header("Access-Control-Allow-Methods: POST");
+header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
 
-header('Content-Type: application/json');
+require_once 'conexion.php'; 
 
-// Verificar autenticación
-if (!isset($_SESSION['user_id'])) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'No autenticado'
-    ]);
-    exit;
-}
+$data = json_decode(file_get_contents("php://input"));
 
-try {
-    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        // Obtener reportes/configuraciones recientes
-        $configManager = getConfigurationManager();
-        $reports = $configManager->getRecentConfigurations(50);
-        
-        echo json_encode([
-            'success' => true,
-            'reports' => $reports
-        ]);
-        
-    } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        // Crear nuevo reporte/configuración
-        $data = json_decode(file_get_contents('php://input'), true);
-        
-        $equipmentId = $data['id_equipo'] ?? 0;
-        $comando = $data['comando'] ?? '';
-        $resultado = $data['resultado'] ?? '';
-        
-        if (empty($equipmentId) || empty($comando)) {
-            echo json_encode([
-                'success' => false,
-                'message' => 'ID de equipo y comando son requeridos'
-            ]);
-            exit;
-        }
-        
-        $configManager = getConfigurationManager();
-        $configId = $configManager->saveConfiguration(
-            $equipmentId,
-            $_SESSION['user_id'],
-            $comando,
-            $resultado
-        );
-        
-        if ($configId) {
-            // Registrar acción
-            $logManager = getLogManager();
-            $logManager->logAction($_SESSION['user_id'], "CREAR_REPORTE: $comando");
-            
-            echo json_encode([
-                'success' => true,
-                'message' => 'Reporte creado exitosamente',
-                'config_id' => $configId
-            ]);
+if (!empty($data->tipo_incidente) && !empty($data->descripcion) && !empty($data->ubicacion)) {
+    try {
+        $query = "INSERT INTO reportes (
+            id_tecnico, 
+            id_equipo, 
+            titulo, 
+            tipo_incidente, 
+            descripcion, 
+            ubicacion, 
+            prioridad, 
+            estado
+        ) VALUES (
+            :id_tecnico, 
+            :id_equipo, 
+            :titulo, 
+            :tipo_incidente, 
+            :descripcion, 
+            :ubicacion, 
+            'Media', 
+            'Pendiente'
+        )";
+
+        $stmt = $pdo->prepare($query);
+
+        $stmt->bindParam(':id_tecnico', $data->id_tecnico);
+        $stmt->bindParam(':id_equipo', $data->id_equipo);
+        $stmt->bindParam(':titulo', $data->titulo);
+        $stmt->bindParam(':tipo_incidente', $data->tipo_incidente);
+        $stmt->bindParam(':descripcion', $data->descripcion);
+        $stmt->bindParam(':ubicacion', $data->ubicacion);
+
+        if ($stmt->execute()) {
+            echo json_encode(["success" => true, "message" => "Reporte guardado correctamente."]);
         } else {
-            echo json_encode([
-                'success' => false,
-                'message' => 'Error creando reporte'
-            ]);
+            echo json_encode(["success" => false, "message" => "No se pudo guardar el reporte."]);
         }
-        
-    } else {
-        echo json_encode([
-            'success' => false,
-            'message' => 'Método no permitido'
-        ]);
+    } catch (PDOException $e) {
+        http_response_code(500);
+        echo json_encode(["success" => false, "message" => "Error BD: " . $e->getMessage()]);
     }
-    
-} catch (Exception $e) {
-    error_log("Error en reports.php: " . $e->getMessage());
-    echo json_encode([
-        'success' => false,
-        'message' => 'Error del servidor'
-    ]);
+} else {
+    http_response_code(400);
+    echo json_encode(["success" => false, "message" => "Datos incompletos."]);
 }
 ?>

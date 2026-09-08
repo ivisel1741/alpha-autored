@@ -31,9 +31,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Usuario encontrado y credenciales válidas
             $_SESSION['user_id'] = $user['id_usuario'];
             $_SESSION['rol'] = $user['rol'];
+            $_SESSION['nombre'] = $user['nombre']; // Te servirá para mostrarlo en el panel
 
             echo json_encode([
                 'success' => true,
+                'id' => $user['id_usuario'], // <-- Añade esta línea
                 'nombre' => $user['nombre'],
                 'usuario' => $user['usuario'],
                 'rol' => $user['rol']
@@ -42,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Reemplaza el mensaje genérico por este para ver los datos que llegan:
             echo json_encode([
                 'success' => false,
-                'message' => "Recibido -> Usuario: '$usuario', Pass: '$password', Rol: '$userType'"
+                'message' => "Usuario o contraseña incorrectos." 
             ]);
         }
     } catch (PDOException $e) {
